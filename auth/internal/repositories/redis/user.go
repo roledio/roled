@@ -18,6 +18,26 @@ type userRepository struct {
 	ttl   time.Duration
 }
 
+// FindByAccountIDAndEmail implements [interfaces.UserRepository].
+func (r *userRepository) FindByAccountIDAndEmail(ctx context.Context, accountID string, email string) (*entities.User, error) {
+	return r.repo.FindByAccountIDAndEmail(ctx, accountID, email)
+}
+
+// FindByID implements [interfaces.UserRepository].
+func (r *userRepository) FindByID(ctx context.Context, id string) (*entities.User, error) {
+	return r.repo.FindByID(ctx, id)
+}
+
+// FindByIDAndAccountID implements [interfaces.UserRepository].
+func (r *userRepository) FindByIDAndAccountID(ctx context.Context, id string, accountID string) (*entities.User, error) {
+	return r.repo.FindByIDAndAccountID(ctx, id, accountID)
+}
+
+// FindByIDAndProjectID implements [interfaces.UserRepository].
+func (r *userRepository) FindByIDAndProjectID(ctx context.Context, id string, projectID string) (*entities.User, error) {
+	return r.repo.FindByIDAndProjectID(ctx, id, projectID)
+}
+
 func NewUserRepository(repo interfaces.UserRepository, redis pkgredis.Service, ttl time.Duration) interfaces.UserRepository {
 	if redis == nil {
 		return repo
@@ -27,114 +47,6 @@ func NewUserRepository(repo interfaces.UserRepository, redis pkgredis.Service, t
 		redis: redis,
 		ttl:   ttl,
 	}
-}
-
-func (r *userRepository) FindByID(ctx context.Context, id string) (*entities.User, error) {
-	cacheKey := rediskeys.UserByID(id)
-	var user entities.User
-
-	found, err := r.redis.GetData(ctx, cacheKey, &user)
-	if err != nil {
-		log.WithContext(ctx).Warnw("Failed to get user from redis cache, falling back to DB", "error", err, "user_id", id)
-	} else if found {
-		return &user, nil
-	}
-
-	userPtr, err := r.repo.FindByID(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if userPtr == nil {
-		return nil, nil
-	}
-
-	// Cache with all possible keys
-	cacheKeys := []string{
-		cacheKey,
-		rediskeys.UserByIDAndProjectID(id, userPtr.ProjectID),
-	}
-	if userPtr.Email != nil {
-		cacheKeys = append(cacheKeys, rediskeys.UserByProjectIDAndEmail(userPtr.ProjectID, *userPtr.Email))
-	}
-	if userPtr.ExternalUserID != nil {
-		cacheKeys = append(cacheKeys, rediskeys.UserByProjectIDAndExternalUserID(userPtr.ProjectID, *userPtr.ExternalUserID))
-	}
-
-	for _, key := range cacheKeys {
-		if setErr := r.redis.SetData(ctx, key, userPtr, r.ttl); setErr != nil {
-			log.WithContext(ctx).Warnw("Failed to cache user in redis", "error", setErr, "user_id", id)
-		}
-	}
-
-	return userPtr, nil
-}
-
-func (r *userRepository) FindByIDAndProjectID(ctx context.Context, id string, projectID string) (*entities.User, error) {
-	// Try to get from cache first using individual key
-	cacheKey := rediskeys.UserByIDAndProjectID(id, projectID)
-	var user entities.User
-
-	found, err := r.redis.GetData(ctx, cacheKey, &user)
-	if err != nil {
-		log.WithContext(ctx).Warnw("Failed to get user from redis cache, falling back to DB", "error", err, "user_id", id, "project_id", projectID)
-	} else if found {
-		return &user, nil
-	}
-
-	// Cache miss, fetch from DB
-	userPtr, err := r.repo.FindByIDAndProjectID(ctx, id, projectID)
-	if err != nil {
-		return nil, err
-	}
-	if userPtr == nil {
-		return nil, nil
-	}
-
-	// Cache with all possible keys
-	cacheKeys := []string{
-		cacheKey,
-		rediskeys.UserByID(id),
-	}
-	if userPtr.Email != nil {
-		cacheKeys = append(cacheKeys, rediskeys.UserByProjectIDAndEmail(userPtr.ProjectID, *userPtr.Email))
-	}
-	if userPtr.ExternalUserID != nil {
-		cacheKeys = append(cacheKeys, rediskeys.UserByProjectIDAndExternalUserID(userPtr.ProjectID, *userPtr.ExternalUserID))
-	}
-
-	for _, key := range cacheKeys {
-		if setErr := r.redis.SetData(ctx, key, userPtr, r.ttl); setErr != nil {
-			log.WithContext(ctx).Warnw("Failed to cache user in redis", "error", setErr, "user_id", id)
-		}
-	}
-
-	return userPtr, nil
-}
-
-func (r *userRepository) FindByProjectIDAndEmail(ctx context.Context, projectID, email string) (*entities.User, error) {
-	cacheKey := rediskeys.UserByProjectIDAndEmail(projectID, email)
-	var user entities.User
-
-	found, err := r.redis.GetData(ctx, cacheKey, &user)
-	if err != nil {
-		log.WithContext(ctx).Warnw("Failed to get user from redis cache, falling back to DB", "error", err, "project_id", projectID, "email", email)
-	} else if found {
-		return &user, nil
-	}
-
-	userPtr, err := r.repo.FindByProjectIDAndEmail(ctx, projectID, email)
-	if err != nil {
-		return nil, err
-	}
-	if userPtr == nil {
-		return nil, nil
-	}
-
-	if setErr := r.redis.SetData(ctx, cacheKey, userPtr, r.ttl); setErr != nil {
-		log.WithContext(ctx).Warnw("Failed to cache user in redis", "error", setErr, "project_id", projectID, "email", email)
-	}
-
-	return userPtr, nil
 }
 
 func (r *userRepository) FindByProjectIDAndExternalUserID(ctx context.Context, projectID, externalUserID string) (*entities.User, error) {

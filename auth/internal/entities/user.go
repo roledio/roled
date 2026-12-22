@@ -10,7 +10,6 @@ type User struct {
 	UpdatedAt       time.Time  `db:"updated_at"`
 	DeletedAt       *time.Time `db:"deleted_at"`
 	AccountID       string     `db:"account_id"`
-	ProjectID       string     `db:"project_id"`
 	Email           *string    `db:"email"`
 	EmailVerifiedAt *time.Time `db:"email_verified_at"`
 	PasswordHash    *string    `db:"password_hash"`

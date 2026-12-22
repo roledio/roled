@@ -193,7 +193,6 @@ func CreateClient(ctx context.Context, db *TestDB, fixture ClientFixture) (*enti
 type UserFixture struct {
 	ID          string
 	AccountID   string
-	ProjectID   string
 	DisplayName string
 	Email       *string
 	AvatarURL   *string
@@ -208,7 +207,6 @@ func CreateUser(ctx context.Context, db *TestDB, fixture UserFixture) (*entities
 	user := &entities.User{
 		ID:             fixture.ID,
 		AccountID:      fixture.AccountID,
-		ProjectID:      fixture.ProjectID,
 		DisplayName:    fixture.DisplayName,
 		Email:          fixture.Email,
 		AvatarURL:      fixture.AvatarURL,
@@ -224,7 +222,6 @@ func CreateUser(ctx context.Context, db *TestDB, fixture UserFixture) (*entities
 	_, err := db.ExecContext(ctx, query,
 		user.ID,
 		user.AccountID,
-		user.ProjectID,
 		user.DisplayName,
 		user.Email,
 		user.AvatarURL,
@@ -449,7 +446,6 @@ type UserIdentityFixture struct {
 	UserID         string
 	Provider       string
 	ProviderUserID string
-	ProjectID      string
 }
 
 // CreateUserIdentity inserts a user identity into the database and returns the entity
@@ -461,12 +457,11 @@ func CreateUserIdentity(ctx context.Context, db *TestDB, fixture UserIdentityFix
 		UserID:         fixture.UserID,
 		Provider:       fixture.Provider,
 		ProviderUserID: fixture.ProviderUserID,
-		ProjectID:      fixture.ProjectID,
 		CreatedAt:      now,
 		UpdatedAt:      now,
 	}
 
-	query := `INSERT INTO user_identities (id, user_id, provider, provider_user_id, project_id, created_at, updated_at) 
+	query := `INSERT INTO user_identities (id, user_id, provider, provider_user_id, created_at, updated_at) 
 			  VALUES (?, ?, ?, ?, ?, ?, ?)`
 
 	_, err := db.ExecContext(ctx, query,
@@ -474,7 +469,6 @@ func CreateUserIdentity(ctx context.Context, db *TestDB, fixture UserIdentityFix
 		userIdentity.UserID,
 		userIdentity.Provider,
 		userIdentity.ProviderUserID,
-		userIdentity.ProjectID,
 		userIdentity.CreatedAt,
 		userIdentity.UpdatedAt,
 	)
@@ -506,21 +500,18 @@ func DefaultUserIdentityFixtures(userID, projectID string) []UserIdentityFixture
 			UserID:         userID,
 			Provider:       "github",
 			ProviderUserID: "github_user_123",
-			ProjectID:      projectID,
 		},
 		{
 			ID:             "uid_002_google",
 			UserID:         userID,
 			Provider:       "google",
 			ProviderUserID: "google_user_456",
-			ProjectID:      projectID,
 		},
 		{
 			ID:             "uid_003_custom",
 			UserID:         userID,
 			Provider:       "custom_provider",
 			ProviderUserID: "custom_user_789",
-			ProjectID:      projectID,
 		},
 	}
 }
