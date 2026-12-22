@@ -14,6 +14,7 @@ type RoleRepository interface {
 	FindByUserID(ctx context.Context, userID string) (*entities.Role, error)
 	Create(ctx context.Context, role *entities.Role) error
 	FindByIDAndProjectID(ctx context.Context, id string, projectID string) (*entities.Role, error)
+	FindByUserIDAndProjectID(ctx context.Context, userID string, projectID string) (*entities.Role, error)
 	Update(ctx context.Context, role *entities.Role) (int, error)
 	DeleteByID(ctx context.Context, id string) (int, error)
 }

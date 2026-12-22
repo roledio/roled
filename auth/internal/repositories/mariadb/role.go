@@ -155,10 +155,21 @@ func (r *roleRepository) DeleteByID(ctx context.Context, id string) (int, error)
 
 func (r *roleRepository) FindByUserID(ctx context.Context, userID string) (*entities.Role, error) {
 	var q = `SELECT r.* FROM roles r 
-				JOIN user_roles ur ON r.id = ur.role_id 
-				WHERE ur.user_id = ? AND r.deleted_at IS NULL LIMIT 1`
+				JOIN user_roles ur ON r.id = ur.role_id
+				JOIN user_projects up ON up.id = ur.user_project_id
+				WHERE up.user_id = ? AND r.deleted_at IS NULL LIMIT 1`
 	var role entities.Role
 	err := r.qx.GetContext(ctx, &role, q, userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	return &role, err
+}
+
+func (r *roleRepository) FindByUserIDAndProjectID(ctx context.Context, userID, projectID string) (*entities.Role, error) {
+	q := `SELECT r.* FROM roles r JOIN user_roles ur ON ur.role_id=r.id JOIN user_projects up ON up.id=ur.user_project_id WHERE up.user_id=? AND up.project_id=? AND r.deleted_at IS NULL LIMIT 1`
+	var role entities.Role
+	err := r.qx.GetContext(ctx, &role, q, userID, projectID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

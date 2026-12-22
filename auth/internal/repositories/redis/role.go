@@ -98,6 +98,15 @@ func (r *roleRepository) FindByUserID(ctx context.Context, userID string) (*enti
 	return rolePtr, nil
 }
 
+func (r *roleRepository) FindByUserIDAndProjectID(ctx context.Context, userID, projectID string) (*entities.Role, error) {
+	if repo, ok := r.repo.(interface {
+		FindByUserIDAndProjectID(context.Context, string, string) (*entities.Role, error)
+	}); ok {
+		return repo.FindByUserIDAndProjectID(ctx, userID, projectID)
+	}
+	return r.repo.FindByUserID(ctx, userID)
+}
+
 func (r *roleRepository) FindByIDAndProjectID(ctx context.Context, id string, projectID string) (*entities.Role, error) {
 	cacheKey := rediskeys.RoleByIDAndProjectID(id, projectID)
 	var role entities.Role
