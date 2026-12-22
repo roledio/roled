@@ -29,16 +29,25 @@ func (s *userService) UpdateCurrentUser(ctx context.Context, req *models.UpdateC
 	userID := *accessToken.UserID
 	projectID := accessToken.ProjectID
 	userRepo := s.registry.UserRepository()
-	user, err := userRepo.FindByIDAndProjectID(ctx, userID, projectID)
+	user, err := userRepo.FindByID(ctx, userID)
 	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find user by ID and project ID", "error", err)
+		log.WithContext(ctx).Errorw("Failed to find user by ID", "error", err)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 	if user == nil {
-		log.WithContext(ctx).Errorw("User not found by ID and project ID",
-			"user_id", userID,
-			"project_id", projectID)
+		log.WithContext(ctx).Errorw("User not found", "user_id", userID)
 		return nil, errors.ErrUserNotFound
+	}
+
+	// Load the project membership for project-scoped fields (external_user_id)
+	var userProjectExternalUserID *string
+	up, err := s.registry.UserProjectRepository().FindByProjectIDAndUserID(ctx, projectID, userID)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+		return nil, pkgerrors.ErrSystemError.WithError(err)
+	}
+	if up != nil {
+		userProjectExternalUserID = up.ExternalUserID
 	}
 
 	var tmpAvatarURL string
@@ -56,7 +65,7 @@ func (s *userService) UpdateCurrentUser(ctx context.Context, req *models.UpdateC
 	// so we need to use the old values to delete the cache keys later
 	oldCacheKeyParts := shared.OldUserCacheKeyParts{
 		Email:          user.Email,
-		ExternalUserID: user.ExternalUserID,
+		ExternalUserID: userProjectExternalUserID,
 	}
 
 	// Validate email if provided
@@ -67,14 +76,14 @@ func (s *userService) UpdateCurrentUser(ctx context.Context, req *models.UpdateC
 		// If email changed, check uniqueness
 		if user.Email == nil || *user.Email != email {
 			ptrEmailVerifiedAt = nil
-			existingUser, err := userRepo.FindByProjectIDAndEmail(ctx, projectID, email)
+			existingUser, err := userRepo.FindByAccountIDAndEmail(ctx, accessToken.AccountID, email)
 			if err != nil {
-				log.WithContext(ctx).Errorw("Failed to find user by project ID and email", "error", err)
+				log.WithContext(ctx).Errorw("Failed to find user by account ID and email", "error", err)
 				return nil, pkgerrors.ErrSystemError.WithError(err)
 			}
-			if existingUser != nil {
-				log.WithContext(ctx).Errorw("User with the same email already exists in the project",
-					"project_id", projectID,
+			if existingUser != nil && existingUser.ID != user.ID {
+				log.WithContext(ctx).Errorw("User with the same email already exists in the account",
+					"account_id", accessToken.AccountID,
 					"email", email)
 				return nil, errors.ErrUserEmailAlreadyUsed
 			}
@@ -143,7 +152,7 @@ func (s *userService) UpdateCurrentUser(ctx context.Context, req *models.UpdateC
 		CreatedAt:       user.CreatedAt,
 		UpdatedAt:       time.Now().UTC(),
 		Email:           user.Email,
-		ExternalUserID:  user.ExternalUserID,
+		ExternalUserID:  userProjectExternalUserID,
 		DisplayName:     user.DisplayName,
 		AvatarURL:       user.AvatarURL,
 		IsActive:        user.IsActive,

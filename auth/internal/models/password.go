@@ -32,8 +32,9 @@ type SubmitForgotPasswordFlash struct {
 }
 
 type ResetPasswordTokenData struct {
-	UserID   string
-	LoginURL *string
+	UserID    string
+	ProjectID string
+	LoginURL  *string
 }
 
 type RenderResetPasswordRequest struct {

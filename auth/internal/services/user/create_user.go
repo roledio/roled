@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/gofiber/fiber/v3/log"
 	"github.com/roledio/roled/auth/internal/entities"
@@ -41,20 +40,30 @@ func (s *userService) CreateUser(ctx context.Context, req *models.CreateUserRequ
 	var ptrPasswordHash *string
 
 	userRepo := s.registry.UserRepository()
+	userProjectRepo := s.registry.UserProjectRepository()
+	var existingUser *entities.User
 	if req.Email != "" {
 		email := strings.ToLower(strings.TrimSpace(req.Email))
 
-		// Check duplicate email in this project
-		existingUser, err := userRepo.FindByProjectIDAndEmail(ctx, project.ID, email)
+		// Email is unique per account. If the user already exists in the account
+		// but is not a member of this project yet, the membership is created below.
+		existingUser, err = userRepo.FindByAccountIDAndEmail(ctx, account.ID, email)
 		if err != nil {
-			log.WithContext(ctx).Errorw("Failed to find user by project ID and email", "error", err)
+			log.WithContext(ctx).Errorw("Failed to find user by account ID and email", "error", err)
 			return nil, pkgerrors.ErrSystemError.WithError(err)
 		}
 		if existingUser != nil {
-			log.WithContext(ctx).Errorw("User with the same email already exists in the project",
-				"project_id", project.ID,
-				"email", email)
-			return nil, errors.ErrUserEmailAlreadyUsed
+			up, err := userProjectRepo.FindByProjectIDAndUserID(ctx, project.ID, existingUser.ID)
+			if err != nil {
+				log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+				return nil, pkgerrors.ErrSystemError.WithError(err)
+			}
+			if up != nil {
+				log.WithContext(ctx).Errorw("User with the same email already exists in the project",
+					"project_id", project.ID,
+					"email", email)
+				return nil, errors.ErrUserEmailAlreadyUsed
+			}
 		}
 
 		ptrEmail = &email
@@ -104,28 +113,44 @@ func (s *userService) CreateUser(ctx context.Context, req *models.CreateUserRequ
 	}
 
 	var newUser *entities.User
+	var userProject *entities.UserProject
 	err = s.registry.Tx(func(registry repositories.Registry) error {
-		newUser = &entities.User{
+		if existingUser != nil {
+			// User already exists at account level, only add the project membership
+			newUser = existingUser
+		} else {
+			newUser = &entities.User{
+				ID:           idutil.NewID(),
+				AccountID:    account.ID,
+				Email:        ptrEmail,
+				PasswordHash: ptrPasswordHash,
+				DisplayName:  strings.TrimSpace(req.DisplayName),
+				AvatarURL:    newAvatarURL,
+				IsActive:     true,
+			}
+			if err := registry.UserRepository().Create(ctx, newUser); err != nil {
+				log.WithContext(ctx).Errorw("Failed to create user", "error", err)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
+		}
+
+		userProject = &entities.UserProject{
 			ID:             idutil.NewID(),
-			AccountID:      account.ID,
+			UserID:         newUser.ID,
 			ProjectID:      project.ID,
-			Email:          ptrEmail,
-			PasswordHash:   ptrPasswordHash,
 			ExternalUserID: ptrExternalUserID,
-			DisplayName:    strings.TrimSpace(req.DisplayName),
-			AvatarURL:      newAvatarURL,
 			IsActive:       true,
 		}
-		if err := registry.UserRepository().Create(ctx, newUser); err != nil {
-			log.WithContext(ctx).Errorw("Failed to create user", "error", err)
+		if err := registry.UserProjectRepository().Create(ctx, userProject); err != nil {
+			log.WithContext(ctx).Errorw("Failed to create user project", "error", err)
 			return pkgerrors.ErrSystemError.WithError(err)
 		}
 
 		// Assign role if provided
 		if req.RoleID != "" {
 			userRole := &entities.UserRole{
-				UserID: newUser.ID,
-				RoleID: req.RoleID,
+				UserProjectID: userProject.ID,
+				RoleID:        req.RoleID,
 			}
 			if err := registry.UserRoleRepository().Create(ctx, userRole); err != nil {
 				log.WithContext(ctx).Errorw("Failed to assign role to user", "error", err)
@@ -150,17 +175,16 @@ func (s *userService) CreateUser(ctx context.Context, req *models.CreateUserRequ
 		return nil, err
 	}
 
-	now := time.Now().UTC()
 	res := models.UserDetails{
 		ID:              newUser.ID,
-		CreatedAt:       now,
-		UpdatedAt:       now,
+		CreatedAt:       newUser.CreatedAt,
+		UpdatedAt:       newUser.UpdatedAt,
 		Email:           newUser.Email,
-		ExternalUserID:  newUser.ExternalUserID,
+		ExternalUserID:  ptrExternalUserID,
 		DisplayName:     newUser.DisplayName,
 		AvatarURL:       newUser.AvatarURL,
-		IsActive:        newUser.IsActive,
-		IsEmailVerified: false,
+		IsActive:        true,
+		IsEmailVerified: newUser.EmailVerifiedAt != nil,
 	}
 	if role != nil {
 		res.RoleID = role.ID

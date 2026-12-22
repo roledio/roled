@@ -3,6 +3,9 @@ package user
 import (
 	"context"
 	"errors"
+	"testing"
+	"time"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
@@ -12,8 +15,6 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/passwordutil"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"testing"
-	"time"
 )
 
 func TestUpdateCurrentUserIdentityAndTransaction(t *testing.T) {
@@ -22,12 +23,13 @@ func TestUpdateCurrentUserIdentityAndTransaction(t *testing.T) {
 			ctx := context.Background()
 			reg, tx := rm.NewMockRegistry(t), rm.NewMockRegistry(t)
 			users := im.NewMockUserRepository(t)
+			userProjects := im.NewMockUserProjectRepository(t)
 			failure := errors.New("offline")
 			id := "user"
 			oldEmail := "old@example.com"
 			now := time.Now()
 			oldHash := "old hash"
-			value := &entities.User{ID: id, ProjectID: "project", Email: &oldEmail, EmailVerifiedAt: &now, PasswordHash: &oldHash, IsActive: true}
+			value := &entities.User{ID: id, AccountID: "account", Email: &oldEmail, EmailVerifiedAt: &now, PasswordHash: &oldHash, IsActive: true}
 			req := &models.UpdateCurrentUserRequest{Email: " New@Example.COM ", DisplayName: "  New name  "}
 			if stage == "same email" {
 				req.Email = oldEmail
@@ -39,7 +41,7 @@ func TestUpdateCurrentUserIdentityAndTransaction(t *testing.T) {
 				req.Password = "correct horse battery staple"
 			}
 			if stage != "missing token" {
-				token := &entities.AccessToken{ProjectID: "project", UserID: &id}
+				token := &entities.AccessToken{ProjectID: "project", AccountID: "account", UserID: &id}
 				if stage == "non-user token" {
 					token.UserID = nil
 				}
@@ -53,8 +55,12 @@ func TestUpdateCurrentUserIdentityAndTransaction(t *testing.T) {
 					if stage == "not found" {
 						value = nil
 					}
-					users.On("FindByIDAndProjectID", ctx, id, "project").Return(value, e).Once()
+					users.On("FindByID", ctx, id).Return(value, e).Once()
 					stop := e != nil || value == nil
+					if !stop {
+						reg.On("UserProjectRepository").Return(userProjects).Once()
+						userProjects.On("FindByProjectIDAndUserID", ctx, "project", id).Return(nil, nil).Once()
+					}
 					if !stop && stage != "same email" && stage != "clear email" {
 						var existing *entities.User
 						var e error
@@ -64,7 +70,7 @@ func TestUpdateCurrentUserIdentityAndTransaction(t *testing.T) {
 						if stage == "email lookup error" {
 							e = failure
 						}
-						users.On("FindByProjectIDAndEmail", ctx, "project", "new@example.com").Return(existing, e).Once()
+						users.On("FindByAccountIDAndEmail", ctx, "account", "new@example.com").Return(existing, e).Once()
 						stop = e != nil || existing != nil
 					}
 					if !stop {
@@ -81,7 +87,6 @@ func TestUpdateCurrentUserIdentityAndTransaction(t *testing.T) {
 							u := a.Get(1).(*entities.User)
 							require.Equal(t, "New name", u.DisplayName)
 							require.Equal(t, id, u.ID)
-							require.Equal(t, "project", u.ProjectID)
 							switch stage {
 							case "same email":
 								require.Equal(t, &now, u.EmailVerifiedAt)

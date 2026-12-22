@@ -28,14 +28,24 @@ func (s *userService) SubmitForgotPassword(ctx context.Context, req *models.Subm
 	}
 	email := strings.ToLower(req.Email) // Lowercase email before lookup
 	userRepo := s.registry.UserRepository()
-	user, err := userRepo.FindByProjectIDAndEmail(ctx, project.ID, email)
+	user, err := userRepo.FindByAccountIDAndEmail(ctx, project.AccountID, email)
 	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find user by email and project ID", "error", err, "email", req.Email, "project_id", project.ID)
+		log.WithContext(ctx).Errorw("Failed to find user by email and account ID", "error", err, "email", req.Email, "account_id", project.AccountID)
 		return pkgerrors.ErrSystemError.WithError(err)
 	}
 	if user == nil {
 		// To prevent email enumeration, we will not return error if user not found
-		log.WithContext(ctx).Warnw("User not found with given email and project ID, no email will be sent", "email", req.Email, "project_id", project.ID)
+		log.WithContext(ctx).Warnw("User not found with given email and account ID, no email will be sent", "email", req.Email, "account_id", project.AccountID)
+		return nil
+	}
+	// The user must be a member of this project
+	up, err := s.registry.UserProjectRepository().FindByProjectIDAndUserID(ctx, project.ID, user.ID)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+		return pkgerrors.ErrSystemError.WithError(err)
+	}
+	if up == nil {
+		log.WithContext(ctx).Warnw("User is not a member of the project, no email will be sent", "user_id", user.ID, "project_id", project.ID)
 		return nil
 	}
 	if !user.IsActive {
@@ -44,8 +54,9 @@ func (s *userService) SubmitForgotPassword(ctx context.Context, req *models.Subm
 	}
 
 	tokenData := models.ResetPasswordTokenData{
-		UserID:   user.ID,
-		LoginURL: loginURL,
+		UserID:    user.ID,
+		ProjectID: project.ID,
+		LoginURL:  loginURL,
 	}
 
 	// Generate reset password token and store in redis
@@ -80,6 +91,7 @@ func (s *userService) publishResetPasswordEmail(ctx context.Context, token strin
 		From:            fmt.Sprintf(s.defaultConfig.Email.From, project.Name),
 		Subject:         "Reset your password for " + project.Name,
 		ProjectName:     project.Name,
+		ProjectID:       project.ID,
 		ProjectLogoURL:  project.LogoURL,
 		ProjectIsSystem: project.IsSystem,
 		DisplayName:     user.DisplayName,

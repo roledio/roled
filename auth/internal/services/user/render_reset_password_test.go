@@ -3,6 +3,8 @@ package user
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants/rediskeys"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
@@ -12,7 +14,6 @@ import (
 	"github.com/shomali11/util/xhashes"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestRenderResetPasswordValidatesAccountUserProject(t *testing.T) {
@@ -36,11 +37,13 @@ func TestRenderResetPasswordValidatesAccountUserProject(t *testing.T) {
 				if stage == "redis error" {
 					e = failure
 				}
-				cache.On("GetData", ctx, rediskeys.ResetPasswordPrefix+":"+xhashes.SHA256("token"), mock.Anything).Run(func(a mock.Arguments) { a.Get(2).(*models.ResetPasswordTokenData).UserID = "user" }).Return(stage != "expired", e).Once()
+				cache.On("GetData", ctx, rediskeys.ResetPasswordPrefix+":"+xhashes.SHA256("token"), mock.Anything).Run(func(a mock.Arguments) {
+					*a.Get(2).(*models.ResetPasswordTokenData) = models.ResetPasswordTokenData{UserID: "user", ProjectID: "project"}
+				}).Return(stage != "expired", e).Once()
 				stop = e != nil || stage == "expired"
 				if !stop {
 					reg.On("UserRepository").Return(users).Once()
-					u := &entities.User{ID: "user", AccountID: "account", ProjectID: "project", IsActive: stage != "inactive user"}
+					u := &entities.User{ID: "user", AccountID: "account", IsActive: stage != "inactive user"}
 					var e error
 					if stage == "user error" {
 						e = failure

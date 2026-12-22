@@ -59,8 +59,9 @@ func (s *userService) RequestPasswordReset(ctx context.Context, req *models.Requ
 	}
 
 	tokenData := models.ResetPasswordTokenData{
-		UserID:   user.ID,
-		LoginURL: loginURL,
+		UserID:    user.ID,
+		ProjectID: project.ID,
+		LoginURL:  loginURL,
 	}
 
 	// Generate reset password token and store in redis

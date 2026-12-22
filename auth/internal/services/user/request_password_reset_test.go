@@ -34,7 +34,6 @@ func TestUserService_RequestPasswordReset_Success_WithoutRedirectURI(t *testing.
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 	user := &entities.User{
 		ID:          "user-1",
-		ProjectID:   "project-1",
 		Email:       pointy.String("user@example.com"),
 		DisplayName: "Test User",
 		IsActive:    true,
@@ -74,7 +73,6 @@ func TestUserService_RequestPasswordReset_Success_WithRedirectURI(t *testing.T) 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 	user := &entities.User{
 		ID:          "user-1",
-		ProjectID:   "project-1",
 		Email:       pointy.String("user@example.com"),
 		DisplayName: "Test User",
 		IsActive:    true,
@@ -144,7 +142,6 @@ func TestUserService_RequestPasswordReset_UserNoEmail(t *testing.T) {
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 	user := &entities.User{
 		ID:          "user-1",
-		ProjectID:   "project-1",
 		Email:       nil,
 		DisplayName: "Test User",
 		IsActive:    true,
@@ -178,7 +175,6 @@ func TestUserService_RequestPasswordReset_UserInactive(t *testing.T) {
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 	user := &entities.User{
 		ID:          "user-1",
-		ProjectID:   "project-1",
 		Email:       pointy.String("user@example.com"),
 		DisplayName: "Test User",
 		IsActive:    false,
@@ -214,7 +210,6 @@ func TestUserService_RequestPasswordReset_RedirectURINotFound(t *testing.T) {
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 	user := &entities.User{
 		ID:          "user-1",
-		ProjectID:   "project-1",
 		Email:       pointy.String("user@example.com"),
 		DisplayName: "Test User",
 		IsActive:    true,

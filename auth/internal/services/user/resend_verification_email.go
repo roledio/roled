@@ -80,6 +80,7 @@ func (s *userService) publishVerificationEmail(ctx context.Context, loginURL *st
 		From:            fmt.Sprintf(s.defaultConfig.Email.From, project.Name),
 		Subject:         "Verify your email for " + project.Name,
 		ProjectName:     project.Name,
+		ProjectID:       project.ID,
 		ProjectLogoURL:  project.LogoURL,
 		ProjectIsSystem: project.IsSystem,
 		LoginURL:        loginURL,

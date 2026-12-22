@@ -42,14 +42,22 @@ func (s *userService) InviteUser(ctx context.Context, req *models.InviteUserRequ
 
 	// Check if user with the same email already exists in the project
 	userRepo := s.registry.UserRepository()
-	existingUser, err := userRepo.FindByProjectIDAndEmail(ctx, req.ProjectID, email)
+	userProjectRepo := s.registry.UserProjectRepository()
+	existingUser, err := userRepo.FindByAccountIDAndEmail(ctx, account.ID, email)
 	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find user by project ID and email", "error", err, "project_id", req.ProjectID, "email", email)
+		log.WithContext(ctx).Errorw("Failed to find user by account ID and email", "error", err, "account_id", account.ID, "email", email)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 	if existingUser != nil {
-		log.WithContext(ctx).Errorw("User with the same email already exists in the project", "email", email, "project_id", req.ProjectID)
-		return nil, errors.ErrUserEmailAlreadyUsed
+		up, err := userProjectRepo.FindByProjectIDAndUserID(ctx, req.ProjectID, existingUser.ID)
+		if err != nil {
+			log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+			return nil, pkgerrors.ErrSystemError.WithError(err)
+		}
+		if up != nil {
+			log.WithContext(ctx).Errorw("User with the same email already exists in the project", "email", email, "project_id", req.ProjectID)
+			return nil, errors.ErrUserEmailAlreadyUsed
+		}
 	}
 
 	// Validate role if provided
@@ -84,32 +92,50 @@ func (s *userService) InviteUser(ctx context.Context, req *models.InviteUserRequ
 		loginURL = redirectURI.LoginURL
 	}
 
-	// Create user and user role in transaction
+	// Create user, project membership and user role in transaction
 	var user *entities.User
+	var userProject *entities.UserProject
 	displayName := email[0:strings.Index(email, "@")]
 	err = s.registry.Tx(func(registry repositories.Registry) error {
-		// Create user entity
-		user = &entities.User{
-			ID:          idutil.NewID(),
-			AccountID:   account.ID,
-			ProjectID:   req.ProjectID,
-			Email:       &email,
-			DisplayName: displayName,
-			IsActive:    false, // User is inactive until they activate their account
-			// EmailVerifiedAt is nil by default
+		if existingUser != nil {
+			// User already exists at account level, only add the project membership.
+			// The membership inherits the user's account-level active state.
+			user = existingUser
+		} else {
+			// Create user entity
+			user = &entities.User{
+				ID:          idutil.NewID(),
+				AccountID:   account.ID,
+				Email:       &email,
+				DisplayName: displayName,
+				IsActive:    false, // User is inactive until they activate their account
+				// EmailVerifiedAt is nil by default
+			}
+
+			userRepo := registry.UserRepository()
+			if err := userRepo.Create(ctx, user); err != nil {
+				log.WithContext(ctx).Errorw("Failed to create user", "error", err)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
 		}
 
-		userRepo := registry.UserRepository()
-		if err := userRepo.Create(ctx, user); err != nil {
-			log.WithContext(ctx).Errorw("Failed to create user", "error", err)
+		// Create the project membership. It stays inactive until the user activates.
+		userProject = &entities.UserProject{
+			ID:        idutil.NewID(),
+			UserID:    user.ID,
+			ProjectID: project.ID,
+			IsActive:  user.IsActive,
+		}
+		if err := registry.UserProjectRepository().Create(ctx, userProject); err != nil {
+			log.WithContext(ctx).Errorw("Failed to create user project", "error", err)
 			return pkgerrors.ErrSystemError.WithError(err)
 		}
 
 		// Assign role to the user if provided
 		if role != nil {
 			if err := registry.UserRoleRepository().Create(ctx, &entities.UserRole{
-				UserID: user.ID,
-				RoleID: role.ID,
+				UserProjectID: userProject.ID,
+				RoleID:        role.ID,
 			}); err != nil {
 				log.WithContext(ctx).Errorw("Failed to create user role", "error", err)
 				return pkgerrors.ErrSystemError.WithError(err)
@@ -123,11 +149,13 @@ func (s *userService) InviteUser(ctx context.Context, req *models.InviteUserRequ
 		return nil, err
 	}
 
-	// Send invitation email
-	err = s.publishInviteUserEmail(ctx, user, project, account, loginURL)
-	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to publish invite user email", "error", err, "user_id", user.ID, "project_id", req.ProjectID)
-		return nil, pkgerrors.ErrSystemError.WithError(err)
+	// Send invitation email only when the user still needs to activate
+	if !user.IsActive || user.PasswordHash == nil {
+		err = s.publishInviteUserEmail(ctx, user, project, account, loginURL)
+		if err != nil {
+			log.WithContext(ctx).Errorw("Failed to publish invite user email", "error", err, "user_id", user.ID, "project_id", req.ProjectID)
+			return nil, pkgerrors.ErrSystemError.WithError(err)
+		}
 	}
 
 	response := &models.UserDetails{
@@ -136,6 +164,7 @@ func (s *userService) InviteUser(ctx context.Context, req *models.InviteUserRequ
 		UpdatedAt:   user.UpdatedAt,
 		Email:       user.Email,
 		DisplayName: user.DisplayName,
+		IsActive:    userProject.IsActive,
 	}
 
 	return response, nil
@@ -153,8 +182,9 @@ func (s *userService) publishInviteUserEmail(ctx context.Context, user *entities
 
 	// Store token data in Redis with expiration
 	tokenData := models.ActivateProjectUserTokenData{
-		UserID:   user.ID,
-		LoginURL: loginURL,
+		UserID:    user.ID,
+		ProjectID: project.ID,
+		LoginURL:  loginURL,
 	}
 	redisKey := fmt.Sprintf("%s:%s", rediskeys.ActivateProjectUserPrefix, tokenHash)
 	err = s.redisService.SetData(ctx, redisKey, tokenData, tokenExpiryDuration)
@@ -171,6 +201,7 @@ func (s *userService) publishInviteUserEmail(ctx context.Context, user *entities
 		Subject:         fmt.Sprintf("You are invited to join %s", project.Name),
 		AccountName:     account.Name,
 		ProjectName:     project.Name,
+		ProjectID:       project.ID,
 		ProjectLogoURL:  project.LogoURL,
 		ProjectIsSystem: project.IsSystem,
 		DisplayName:     user.DisplayName,

@@ -27,6 +27,7 @@ func TestUserService_UpdateUser_ChangeAvatar_Success(t *testing.T) {
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 	mockRoleRepo := interfacemocks.NewMockRoleRepository(t)
 	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 	mockUpload := uploadmocks.NewMockUploadService(t)
@@ -38,22 +39,27 @@ func TestUserService_UpdateUser_ChangeAvatar_Success(t *testing.T) {
 		ID:              "user-1",
 		CreatedAt:       existingTime,
 		UpdatedAt:       existingTime,
+		AccountID:       account.ID,
 		Email:           pointy.String("old@example.com"),
 		DisplayName:     "Old Name",
 		AvatarURL:       pointy.String("http://localhost/uploads/old.png"),
 		IsActive:        true,
 		EmailVerifiedAt: &existingTime,
 	}
+	userProject := &entities.UserProject{ID: "up-1", UserID: "user-1", ProjectID: "proj-1", IsActive: true}
 
 	// Registry and repo expectations before tx
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 	mockRegistry.EXPECT().RoleRepository().Return(mockRoleRepo)
 
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "proj-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "proj-1").Return(existing, nil)
+	mockUserRepo.EXPECT().FindByIDAndAccountID(ctx, "user-1", account.ID).Return(existing, nil)
+	// Membership check
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "proj-1", "user-1").Return(userProject, nil)
 	// Email uniqueness check for new email
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "proj-1", "new@example.com").Return(nil, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, account.ID, "new@example.com").Return(nil, nil)
 	// Role validation
 	mockRoleRepo.EXPECT().FindByIDAndProjectID(ctx, "role-2", "proj-1").Return(&entities.Role{ID: "role-2", Name: "Member"}, nil)
 
@@ -62,14 +68,16 @@ func TestUserService_UpdateUser_ChangeAvatar_Success(t *testing.T) {
 		func(fn func(repositories.Registry) error) error {
 			inner := repositorymocks.NewMockRegistry(t)
 			inner.EXPECT().UserRepository().Return(mockUserRepo)
+			inner.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 			inner.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
 			return fn(inner)
 		},
 	)
 
-	// Inside tx: expect update, delete old role, create new role
+	// Inside tx: expect update, membership update, delete old role, create new role
 	mockUserRepo.EXPECT().Update(mock.Anything, mock.AnythingOfType("*entities.User")).Return(1, nil)
-	mockUserRoleRepo.EXPECT().DeleteByUserID(mock.Anything, "user-1").Return(1, nil)
+	mockUserProjectRepo.EXPECT().Update(mock.Anything, mock.AnythingOfType("*entities.UserProject")).Return(1, nil)
+	mockUserRoleRepo.EXPECT().DeleteByUserProjectID(mock.Anything, "up-1").Return(1, nil)
 	mockUserRoleRepo.EXPECT().Create(mock.Anything, mock.AnythingOfType("*entities.UserRole")).Return(nil)
 
 	// Upload operations: move tmp -> new, delete old file
@@ -111,17 +119,20 @@ func TestUserService_UpdateUser_EmailAlreadyUsed(t *testing.T) {
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "proj-1", AccountID: account.ID, IsSystem: false}
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "proj-1", account.ID).Return(project, nil)
 
-	existing := &entities.User{ID: "user-1", Email: pointy.String("old@example.com")}
-	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "proj-1").Return(existing, nil)
+	existing := &entities.User{ID: "user-1", AccountID: account.ID, Email: pointy.String("old@example.com")}
+	mockUserRepo.EXPECT().FindByIDAndAccountID(ctx, "user-1", account.ID).Return(existing, nil)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "proj-1", "user-1").Return(&entities.UserProject{ID: "up-1"}, nil)
 	// Email uniqueness check returns existing user -> error
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "proj-1", "taken@example.com").Return(&entities.User{ID: "other"}, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, account.ID, "taken@example.com").Return(&entities.User{ID: "other"}, nil)
 
 	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	isActive := true

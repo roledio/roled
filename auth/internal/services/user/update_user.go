@@ -28,13 +28,27 @@ func (s *userService) UpdateUser(ctx context.Context, req *models.UpdateUserRequ
 	}
 
 	userRepo := s.registry.UserRepository()
-	user, err := userRepo.FindByIDAndProjectID(ctx, req.UserID, project.ID)
+	userProjectRepo := s.registry.UserProjectRepository()
+	user, err := userRepo.FindByIDAndAccountID(ctx, req.UserID, project.AccountID)
 	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find user by ID and project ID", "error", err)
+		log.WithContext(ctx).Errorw("Failed to find user by ID and account ID", "error", err)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 	if user == nil {
-		log.WithContext(ctx).Errorw("User not found by ID and project ID",
+		log.WithContext(ctx).Errorw("User not found by ID and account ID",
+			"user_id", req.UserID,
+			"project_id", project.ID)
+		return nil, errors.ErrUserNotFound
+	}
+
+	// The user must be a member of this project
+	userProject, err := userProjectRepo.FindByProjectIDAndUserID(ctx, project.ID, user.ID)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+		return nil, pkgerrors.ErrSystemError.WithError(err)
+	}
+	if userProject == nil {
+		log.WithContext(ctx).Errorw("User is not a member of the project",
 			"user_id", req.UserID,
 			"project_id", project.ID)
 		return nil, errors.ErrUserNotFound
@@ -56,7 +70,7 @@ func (s *userService) UpdateUser(ctx context.Context, req *models.UpdateUserRequ
 	// so we need to use the old values to delete the cache keys later
 	oldCacheKeyParts := shared.OldUserCacheKeyParts{
 		Email:          user.Email,
-		ExternalUserID: user.ExternalUserID,
+		ExternalUserID: userProject.ExternalUserID,
 	}
 
 	// Validate email if provided
@@ -67,14 +81,14 @@ func (s *userService) UpdateUser(ctx context.Context, req *models.UpdateUserRequ
 		// If email changed, check uniqueness
 		if user.Email == nil || *user.Email != email {
 			ptrEmailVerifiedAt = nil
-			existingUser, err := userRepo.FindByProjectIDAndEmail(ctx, project.ID, email)
+			existingUser, err := userRepo.FindByAccountIDAndEmail(ctx, project.AccountID, email)
 			if err != nil {
-				log.WithContext(ctx).Errorw("Failed to find user by project ID and email", "error", err)
+				log.WithContext(ctx).Errorw("Failed to find user by account ID and email", "error", err)
 				return nil, pkgerrors.ErrSystemError.WithError(err)
 			}
-			if existingUser != nil {
-				log.WithContext(ctx).Errorw("User with the same email already exists in the project",
-					"project_id", project.ID,
+			if existingUser != nil && existingUser.ID != user.ID {
+				log.WithContext(ctx).Errorw("User with the same email already exists in the account",
+					"account_id", project.AccountID,
 					"email", email)
 				return nil, errors.ErrUserEmailAlreadyUsed
 			}
@@ -91,19 +105,19 @@ func (s *userService) UpdateUser(ctx context.Context, req *models.UpdateUserRequ
 		ptrPasswordHash = &hash
 	}
 
-	// Validate external user id if provided
+	// Validate external user id if provided (unique per project membership)
 	externalID := strings.TrimSpace(req.ExternalUserID)
 	if externalID != "" {
 		ptrExternalUserID = &externalID
 
 		// If external_user_id changed, check uniqueness
-		if user.ExternalUserID == nil || *user.ExternalUserID != externalID {
+		if userProject.ExternalUserID == nil || *userProject.ExternalUserID != externalID {
 			existingUser, err := userRepo.FindByProjectIDAndExternalUserID(ctx, project.ID, externalID)
 			if err != nil {
 				log.WithContext(ctx).Errorw("Failed to find user by project ID and external user ID", "error", err)
 				return nil, pkgerrors.ErrSystemError.WithError(err)
 			}
-			if existingUser != nil {
+			if existingUser != nil && existingUser.ID != user.ID {
 				log.WithContext(ctx).Errorw("User with the same external user ID already exists in the project",
 					"project_id", project.ID, "external_user_id", externalID)
 				return nil, errors.ErrUserExternalIDAlreadyUsed
@@ -128,14 +142,12 @@ func (s *userService) UpdateUser(ctx context.Context, req *models.UpdateUserRequ
 	}
 
 	err = s.registry.Tx(func(registry repositories.Registry) error {
-		// Update user entity
+		// Update user entity (account-level fields only; is_active stays as loaded)
 		user.Email = ptrEmail
 		user.EmailVerifiedAt = ptrEmailVerifiedAt
-		user.ExternalUserID = ptrExternalUserID
 		user.PasswordHash = ptrPasswordHash
 		user.DisplayName = strings.TrimSpace(req.DisplayName)
 		user.AvatarURL = newAvatarURL
-		user.IsActive = *req.IsActive
 
 		affected, err := registry.UserRepository().Update(ctx, user)
 		if err != nil {
@@ -146,9 +158,17 @@ func (s *userService) UpdateUser(ctx context.Context, req *models.UpdateUserRequ
 			return errors.ErrUserNotFound
 		}
 
-		// Update role association
+		// Update the project membership (external_user_id and is_active)
+		userProject.ExternalUserID = ptrExternalUserID
+		userProject.IsActive = *req.IsActive
+		if _, err := registry.UserProjectRepository().Update(ctx, userProject); err != nil {
+			log.WithContext(ctx).Errorw("Failed to update user project", "error", err)
+			return pkgerrors.ErrSystemError.WithError(err)
+		}
+
+		// Update role association for this project membership
 		userRoleRepo := registry.UserRoleRepository()
-		_, err = userRoleRepo.DeleteByUserID(ctx, user.ID)
+		_, err = userRoleRepo.DeleteByUserProjectID(ctx, userProject.ID)
 		if err != nil {
 			log.WithContext(ctx).Errorw("Failed to delete existing user role", "error", err)
 			return pkgerrors.ErrSystemError.WithError(err)
@@ -156,8 +176,8 @@ func (s *userService) UpdateUser(ctx context.Context, req *models.UpdateUserRequ
 
 		if req.RoleID != "" {
 			userRole := &entities.UserRole{
-				UserID: user.ID,
-				RoleID: req.RoleID,
+				UserProjectID: userProject.ID,
+				RoleID:        req.RoleID,
 			}
 			if err := userRoleRepo.Create(ctx, userRole); err != nil {
 				log.WithContext(ctx).Errorw("Failed to assign new role to user", "error", err)
@@ -200,10 +220,10 @@ func (s *userService) UpdateUser(ctx context.Context, req *models.UpdateUserRequ
 		CreatedAt:       user.CreatedAt,
 		UpdatedAt:       time.Now().UTC(),
 		Email:           user.Email,
-		ExternalUserID:  user.ExternalUserID,
+		ExternalUserID:  userProject.ExternalUserID,
 		DisplayName:     user.DisplayName,
 		AvatarURL:       user.AvatarURL,
-		IsActive:        user.IsActive,
+		IsActive:        userProject.IsActive,
 		IsEmailVerified: user.EmailVerifiedAt != nil,
 	}
 	if role != nil {

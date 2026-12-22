@@ -92,17 +92,17 @@ func (s *userService) validateResetPassword(ctx context.Context, redisKey string
 
 	// Validate project
 	projectRepo := s.registry.ProjectRepository()
-	project, err := projectRepo.FindByID(ctx, user.ProjectID)
+	project, err := projectRepo.FindByID(ctx, tokenData.ProjectID)
 	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find project by ID", "error", err, "project_id", user.ProjectID)
+		log.WithContext(ctx).Errorw("Failed to find project by ID", "error", err, "project_id", tokenData.ProjectID)
 		return nil, nil, nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 	if project == nil {
-		log.WithContext(ctx).Errorw("Project not found", "project_id", user.ProjectID)
+		log.WithContext(ctx).Errorw("Project not found", "project_id", tokenData.ProjectID)
 		return nil, nil, nil, errors.ErrProjectNotFound
 	}
 	if !project.IsActive {
-		log.WithContext(ctx).Errorw("Project is not active", "project_id", user.ProjectID)
+		log.WithContext(ctx).Errorw("Project is not active", "project_id", tokenData.ProjectID)
 		return nil, nil, nil, errors.ErrProjectNotActive
 	}
 
