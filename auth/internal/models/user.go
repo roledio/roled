@@ -23,15 +23,15 @@ type GetUserDetailsRequest struct {
 }
 
 type UserDetails struct {
-	ID              string    `json:"id"`
-	CreatedAt       time.Time `json:"created_at"`
-	UpdatedAt       time.Time `json:"updated_at"`
-	Email           *string   `json:"email"`
+	ID              string    `json:"id" db:"id"`
+	CreatedAt       time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at" db:"updated_at"`
+	Email           *string   `json:"email" db:"email"`
 	ExternalUserID  *string   `json:"external_user_id"`
-	DisplayName     string    `json:"display_name"`
-	AvatarURL       *string   `json:"avatar_url"`
-	IsActive        bool      `json:"is_active"`
-	IsEmailVerified bool      `json:"is_email_verified"`
+	DisplayName     string    `json:"display_name" db:"display_name"`
+	AvatarURL       *string   `json:"avatar_url" db:"avatar_url"`
+	IsActive        bool      `json:"is_active" db:"is_active"`
+	IsEmailVerified bool      `json:"is_email_verified" db:"is_email_verified"`
 	RoleID          string    `json:"role_id,omitempty"`
 	RoleName        string    `json:"role_name,omitempty"`
 	Permissions     []string  `json:"permissions,omitempty"`
@@ -131,6 +131,7 @@ type SubmitActivateProjectUserResponse struct {
 }
 
 type ActivateProjectUserTokenData struct {
-	UserID   string
-	LoginURL *string
+	UserID    string
+	ProjectID string
+	LoginURL  *string
 }

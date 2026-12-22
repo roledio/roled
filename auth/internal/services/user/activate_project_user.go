@@ -48,13 +48,13 @@ func (s *userService) RenderActivateProjectUser(ctx context.Context, req *models
 
 	// Find project
 	projectRepo := s.registry.ProjectRepository()
-	project, err := projectRepo.FindByID(ctx, user.ProjectID)
+	project, err := projectRepo.FindByID(ctx, tokenData.ProjectID)
 	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find project", "error", err, "project_id", user.ProjectID)
+		log.WithContext(ctx).Errorw("Failed to find project", "error", err, "project_id", tokenData.ProjectID)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 	if project == nil {
-		log.WithContext(ctx).Errorw("Project not found", "project_id", user.ProjectID)
+		log.WithContext(ctx).Errorw("Project not found", "project_id", tokenData.ProjectID)
 		return nil, errors.ErrProjectNotFound
 	}
 
@@ -115,9 +115,38 @@ func (s *userService) SubmitActivateProjectUser(ctx context.Context, req *models
 	user.EmailVerifiedAt = &now
 	user.UpdatedAt = now
 
+	// Find project for response and membership activation
+	projectRepo := s.registry.ProjectRepository()
+	project, err := projectRepo.FindByID(ctx, tokenData.ProjectID)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to find project", "error", err, "project_id", tokenData.ProjectID)
+		return nil, pkgerrors.ErrSystemError.WithError(err)
+	}
+	if project == nil {
+		log.WithContext(ctx).Errorw("Project not found", "project_id", tokenData.ProjectID)
+		return nil, errors.ErrProjectNotFound
+	}
+
 	err = s.registry.Tx(func(registry repositories.Registry) error {
-		_, err := registry.UserRepository().Update(ctx, user)
-		return err
+		if _, err := registry.UserRepository().Update(ctx, user); err != nil {
+			return err
+		}
+
+		// Activate the project membership as well
+		userProjectRepo := registry.UserProjectRepository()
+		userProject, err := userProjectRepo.FindByProjectIDAndUserID(ctx, project.ID, userID)
+		if err != nil {
+			log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+			return pkgerrors.ErrSystemError.WithError(err)
+		}
+		if userProject != nil && !userProject.IsActive {
+			userProject.IsActive = true
+			if _, err := userProjectRepo.Update(ctx, userProject); err != nil {
+				log.WithContext(ctx).Errorw("Failed to activate user project", "error", err)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
+		}
+		return nil
 	})
 
 	if err != nil {
@@ -130,18 +159,6 @@ func (s *userService) SubmitActivateProjectUser(ctx context.Context, req *models
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to delete activation token from redis", "error", err)
 		// Don't return error here, token deletion failure should not block activation
-	}
-
-	// Find project for response
-	projectRepo := s.registry.ProjectRepository()
-	project, err := projectRepo.FindByID(ctx, user.ProjectID)
-	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find project", "error", err, "project_id", user.ProjectID)
-		return nil, pkgerrors.ErrSystemError.WithError(err)
-	}
-	if project == nil {
-		log.WithContext(ctx).Errorw("Project not found", "project_id", user.ProjectID)
-		return nil, errors.ErrProjectNotFound
 	}
 
 	response := &models.SubmitActivateProjectUserResponse{
