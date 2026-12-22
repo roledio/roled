@@ -112,7 +112,7 @@ func (s *service) UpdateUser(ctx context.Context, req *models.UpdateProjectUserR
 
 		// If external_user_id changed, check uniqueness
 		if userProject.ExternalUserID == nil || *userProject.ExternalUserID != externalID {
-			existingUser, err := userRepo.FindByProjectIDAndExternalUserID(ctx, project.ID, externalID)
+			existingUser, err := userProjectRepo.FindByProjectIDAndExternalUserID(ctx, project.ID, externalID)
 			if err != nil {
 				log.WithContext(ctx).Errorw("Failed to find user by project ID and external user ID", "error", err)
 				return nil, pkgerrors.ErrSystemError.WithError(err)

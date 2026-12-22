@@ -23,11 +23,11 @@ func TestUserService_GetUsers_Success(t *testing.T) {
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 
 	req := &models.GetProjectUsersRequest{ProjectID: "project-1"}
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, IsSystem: false}
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
@@ -51,8 +51,8 @@ func TestUserService_GetUsers_Success(t *testing.T) {
 		},
 	}
 
-	mockUserRepo.EXPECT().Count(ctx, req).Return(1, nil)
-	mockUserRepo.EXPECT().FindAll(ctx, req).Return(userRows, nil)
+	mockUserProjectRepo.EXPECT().Count(ctx, req).Return(1, nil)
+	mockUserProjectRepo.EXPECT().FindAll(ctx, req).Return(userRows, nil)
 
 	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	users, count, err := service.GetUsers(ctx, req)
@@ -78,15 +78,15 @@ func TestUserService_GetUsers_NoUsers(t *testing.T) {
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 
 	req := &models.GetProjectUsersRequest{ProjectID: "project-1"}
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, IsSystem: false}
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().Count(ctx, req).Return(0, nil)
+	mockUserProjectRepo.EXPECT().Count(ctx, req).Return(0, nil)
 
 	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	users, count, err := service.GetUsers(ctx, req)

@@ -24,12 +24,12 @@ func TestUserService_RequestPasswordReset_Success_WithoutRedirectURI(t *testing.
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 	mockRedis := redismocks.NewMockService(t)
 	mockPublisher := queuemocks.NewMockPublisher(t)
 
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 	user := &entities.User{
@@ -40,7 +40,7 @@ func TestUserService_RequestPasswordReset_Success_WithoutRedirectURI(t *testing.
 	}
 
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
+	mockUserProjectRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
 	mockRedis.EXPECT().SetData(ctx, mock.AnythingOfType("string"), mock.Anything, mock.Anything).Return(nil)
 	mockPublisher.EXPECT().Publish(ctx, mock.Anything).Return(nil)
 
@@ -61,13 +61,13 @@ func TestUserService_RequestPasswordReset_Success_WithRedirectURI(t *testing.T) 
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 	mockRedirectURIRepo := interfacemocks.NewMockRedirectURIRepository(t)
 	mockRedis := redismocks.NewMockService(t)
 	mockPublisher := queuemocks.NewMockPublisher(t)
 
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 	mockRegistry.EXPECT().RedirectURIRepository().Return(mockRedirectURIRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
@@ -84,7 +84,7 @@ func TestUserService_RequestPasswordReset_Success_WithRedirectURI(t *testing.T) 
 	}
 
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
+	mockUserProjectRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
 	mockRedirectURIRepo.EXPECT().FindByProjectIDAndRedirectURI(ctx, "project-1", "https://example.com/callback").Return(redirectURI, nil)
 	mockRedis.EXPECT().SetData(ctx, mock.AnythingOfType("string"), mock.Anything, mock.Anything).Return(nil)
 	mockPublisher.EXPECT().Publish(ctx, mock.Anything).Return(nil)
@@ -107,15 +107,15 @@ func TestUserService_RequestPasswordReset_UserNotFound(t *testing.T) {
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(nil, nil)
+	mockUserProjectRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(nil, nil)
 
 	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.RequestPasswordResetRequest{
@@ -134,10 +134,10 @@ func TestUserService_RequestPasswordReset_UserNoEmail(t *testing.T) {
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 	user := &entities.User{
@@ -148,7 +148,7 @@ func TestUserService_RequestPasswordReset_UserNoEmail(t *testing.T) {
 	}
 
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
+	mockUserProjectRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
 
 	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.RequestPasswordResetRequest{
@@ -167,10 +167,10 @@ func TestUserService_RequestPasswordReset_UserInactive(t *testing.T) {
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
 	user := &entities.User{
@@ -181,7 +181,7 @@ func TestUserService_RequestPasswordReset_UserInactive(t *testing.T) {
 	}
 
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
+	mockUserProjectRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
 
 	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.RequestPasswordResetRequest{
@@ -200,11 +200,11 @@ func TestUserService_RequestPasswordReset_RedirectURINotFound(t *testing.T) {
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 	mockRedirectURIRepo := interfacemocks.NewMockRedirectURIRepository(t)
 
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 	mockRegistry.EXPECT().RedirectURIRepository().Return(mockRedirectURIRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, Name: "Test Project"}
@@ -216,7 +216,7 @@ func TestUserService_RequestPasswordReset_RedirectURINotFound(t *testing.T) {
 	}
 
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
+	mockUserProjectRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
 	mockRedirectURIRepo.EXPECT().FindByProjectIDAndRedirectURI(ctx, "project-1", "https://invalid.com/callback").Return(nil, nil)
 
 	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)

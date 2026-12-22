@@ -20,7 +20,7 @@ func (s *service) GetExternalUserDetails(ctx context.Context, req *models.GetExt
 }
 
 func (s *service) processGetExternalUserDetails(ctx context.Context, req *models.GetExternalUserDetailsRequest) (*models.ProjectUserDetails, error) {
-	user, err := s.registry.UserRepository().FindByProjectIDAndExternalUserIDJoinRole(ctx, req.ProjectID, req.ExternalUserID)
+	user, err := s.registry.UserProjectRepository().FindByProjectIDAndExternalUserIDJoinRole(ctx, req.ProjectID, req.ExternalUserID)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to find user by external user ID", "error", err)
 		return nil, pkgerrors.ErrSystemError.WithError(err)

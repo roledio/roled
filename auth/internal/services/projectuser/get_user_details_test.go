@@ -23,11 +23,11 @@ func TestUserService_GetUserDetails_Success(t *testing.T) {
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 
 	req := &models.GetProjectUserDetailsRequest{ProjectID: "project-1", UserID: "user-1"}
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, IsSystem: false}
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
@@ -47,7 +47,7 @@ func TestUserService_GetUserDetails_Success(t *testing.T) {
 		RoleID:   "role-2",
 		RoleName: "Member",
 	}
-	mockUserRepo.EXPECT().FindByIDAndProjectIDJoinRole(ctx, "user-1", "project-1").Return(userRow, nil)
+	mockUserProjectRepo.EXPECT().FindByIDAndProjectIDJoinRole(ctx, "user-1", "project-1").Return(userRow, nil)
 
 	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	userDetails, err := service.GetUserDetails(ctx, req)
@@ -71,15 +71,15 @@ func TestUserService_GetUserDetails_NotFound(t *testing.T) {
 
 	mockRegistry := repositorymocks.NewMockRegistry(t)
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
-	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 
 	req := &models.GetProjectUserDetailsRequest{ProjectID: "project-1", UserID: "user-1"}
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
-	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 
 	project := &entities.Project{ID: "project-1", AccountID: account.ID, IsSystem: false}
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
-	mockUserRepo.EXPECT().FindByIDAndProjectIDJoinRole(ctx, "user-1", "project-1").Return(nil, nil)
+	mockUserProjectRepo.EXPECT().FindByIDAndProjectIDJoinRole(ctx, "user-1", "project-1").Return(nil, nil)
 
 	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	userDetails, err := service.GetUserDetails(ctx, req)

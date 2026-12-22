@@ -23,7 +23,7 @@ func (s *service) ResendVerificationEmail(ctx context.Context, req *models.Resen
 		return err
 	}
 
-	userRepo := s.registry.UserRepository()
+	userRepo := s.registry.UserProjectRepository()
 	user, err := userRepo.FindByIDAndProjectID(ctx, req.UserID, project.ID)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to find user by ID and project ID", "error", err)

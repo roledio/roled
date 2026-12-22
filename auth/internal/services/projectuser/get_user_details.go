@@ -20,7 +20,7 @@ func (s *service) GetUserDetails(ctx context.Context, req *models.GetProjectUser
 }
 
 func (s *service) processGetUserDetails(ctx context.Context, req *models.GetProjectUserDetailsRequest) (*models.ProjectUserDetails, error) {
-	user, err := s.registry.UserRepository().FindByIDAndProjectIDJoinRole(ctx, req.UserID, req.ProjectID)
+	user, err := s.registry.UserProjectRepository().FindByIDAndProjectIDJoinRole(ctx, req.UserID, req.ProjectID)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to find user by ID and project ID", "error", err)
 		return nil, pkgerrors.ErrSystemError.WithError(err)

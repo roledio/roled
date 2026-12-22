@@ -15,7 +15,7 @@ func (s *service) GetUsers(ctx context.Context, req *models.GetProjectUsersReque
 		return nil, 0, err
 	}
 
-	userRepo := s.registry.UserRepository()
+	userRepo := s.registry.UserProjectRepository()
 	count, err := userRepo.Count(ctx, req)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to count users", "error", err)

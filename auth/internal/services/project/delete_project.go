@@ -50,7 +50,7 @@ func (s *service) DeleteProject(ctx context.Context, req *models.DeleteProjectRe
 			return pkgerrors.ErrSystemError.WithError(err)
 		}
 		// Delete all users associated with this project
-		_, err = registry.UserRepository().DeleteByProjectID(ctx, req.ProjectID)
+		_, err = registry.UserProjectRepository().DeleteByProjectID(ctx, req.ProjectID)
 		if err != nil {
 			log.WithContext(ctx).Errorw("Failed to delete users by project ID", "error", err, "project_id", req.ProjectID)
 			return pkgerrors.ErrSystemError.WithError(err)

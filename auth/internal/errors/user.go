@@ -12,6 +12,7 @@ var (
 		Msg:      "The requested user could not be found.",
 		HttpCode: http.StatusNotFound,
 	}
+	ErrUserHasProjects = errors.CustomError{Code: "user_has_projects", Msg: "Remove this user from all projects before deleting the account user.", HttpCode: http.StatusConflict}
 	ErrInvalidPassword = errors.CustomError{
 		Code:     "invalid_password",
 		Msg:      "The password provided is incorrect.",

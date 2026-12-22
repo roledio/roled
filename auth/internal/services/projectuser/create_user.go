@@ -82,7 +82,7 @@ func (s *service) CreateUser(ctx context.Context, req *models.CreateProjectUserR
 	externalID := strings.TrimSpace(req.ExternalUserID)
 	if externalID != "" {
 		// Check duplicate external_user_id in this project
-		existingUser, err := userRepo.FindByProjectIDAndExternalUserID(ctx, project.ID, externalID)
+		existingUser, err := userProjectRepo.FindByProjectIDAndExternalUserID(ctx, project.ID, externalID)
 		if err != nil {
 			log.WithContext(ctx).Errorw("Failed to find user by project ID and external user ID", "error", err)
 			return nil, pkgerrors.ErrSystemError.WithError(err)
