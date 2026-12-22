@@ -7,6 +7,7 @@ type EmailPayload struct {
 	Subject         string  `json:"subject"`
 	AccountName     string  `json:"account_name"`
 	ProjectName     string  `json:"project_name"`
+	ProjectID       string  `json:"project_id"`
 	ProjectLogoURL  *string `json:"project_logo_url"`
 	ProjectIsSystem bool    `json:"project_is_system"`
 	DisplayName     string  `json:"display_name"`

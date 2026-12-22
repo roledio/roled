@@ -45,8 +45,9 @@ type SubmitAuthorizeFlash struct {
 }
 
 type EmailVerifyTokenData struct {
-	UserID   string
-	LoginURL *string
+	UserID    string
+	ProjectID string
+	LoginURL  *string
 }
 
 type GoogleOAuthRequest struct {

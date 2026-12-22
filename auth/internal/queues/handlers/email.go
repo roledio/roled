@@ -109,8 +109,9 @@ func (h emailHandler) handleActivateMember(ctx context.Context, payload payloads
 func (h emailHandler) handleVerificationEmail(ctx context.Context, payload payloads.EmailPayload) error {
 
 	tokenData := models.EmailVerifyTokenData{
-		UserID:   payload.UserID,
-		LoginURL: payload.LoginURL,
+		UserID:    payload.UserID,
+		ProjectID: payload.ProjectID,
+		LoginURL:  payload.LoginURL,
 	}
 	now := time.Now()
 	token := idutil.NanoID(64)
