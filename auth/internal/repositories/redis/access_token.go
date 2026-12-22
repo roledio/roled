@@ -75,6 +75,10 @@ func (r *accessTokenRepository) DeleteByUserID(ctx context.Context, userID strin
 	return r.repo.DeleteByUserID(ctx, userID)
 }
 
+func (r *accessTokenRepository) DeleteByUserIDAndProjectID(ctx context.Context, userID, projectID string) (int, error) {
+	return r.repo.DeleteByUserIDAndProjectID(ctx, userID, projectID)
+}
+
 func (r *accessTokenRepository) DeleteByProjectID(ctx context.Context, projectID string) (int, error) {
 	return r.repo.DeleteByProjectID(ctx, projectID)
 }

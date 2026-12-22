@@ -14,6 +14,7 @@ type AccessTokenRepository interface {
 	UpdateAsRevoked(ctx context.Context, id string) (int, error)
 	DeleteByAccountID(ctx context.Context, accountID string) (int, error)
 	DeleteByUserID(ctx context.Context, userID string) (int, error)
+	DeleteByUserIDAndProjectID(ctx context.Context, userID, projectID string) (int, error)
 	DeleteByProjectID(ctx context.Context, projectID string) (int, error)
 	DeleteByClientID(ctx context.Context, clientID string) (int, error)
 	FindByIDJoin(ctx context.Context, id string) (*AccessTokenJoinResult, error)

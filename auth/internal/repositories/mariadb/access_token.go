@@ -105,6 +105,16 @@ func (r *accessTokenRepository) DeleteByUserID(ctx context.Context, userID strin
 	return repositories.Exec(ctx, r.qx, q, userID)
 }
 
+func (r *accessTokenRepository) DeleteByUserIDAndProjectID(ctx context.Context, userID, projectID string) (int, error) {
+	q := `
+		UPDATE access_tokens SET
+			deleted_at = NOW(4),
+			updated_at = NOW(4)
+		WHERE user_id = ? AND project_id = ? AND deleted_at IS NULL
+	`
+	return repositories.Exec(ctx, r.qx, q, userID, projectID)
+}
+
 func (r *accessTokenRepository) DeleteByProjectID(ctx context.Context, projectID string) (int, error) {
 	q := `
 		UPDATE access_tokens SET
@@ -142,7 +152,7 @@ func (r *accessTokenRepository) FindByIDJoin(ctx context.Context, id string) (*i
 			u.id   AS user_id,
 			u.display_name AS user_display_name,
 			u.email AS user_email,
-			u.external_user_id AS user_external_user_id,
+			up.external_user_id AS user_external_user_id,
 			u.avatar_url AS user_avatar_url,
 
 			r.id   AS role_id,
@@ -154,7 +164,8 @@ func (r *accessTokenRepository) FindByIDJoin(ctx context.Context, id string) (*i
 		JOIN projects p ON p.id = at.project_id
 		JOIN clients c  ON c.id = at.client_id
 		LEFT JOIN users u ON u.id = at.user_id
-		LEFT JOIN user_roles ur ON ur.user_id = u.id
+		LEFT JOIN user_projects up ON up.user_id = u.id AND up.project_id = at.project_id
+		LEFT JOIN user_roles ur ON ur.user_project_id = up.id
 		LEFT JOIN roles r ON r.id = ur.role_id
 		WHERE at.id = ?
 		AND at.status = ?
