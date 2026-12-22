@@ -127,7 +127,7 @@ func TestGoogleUserCreationFailurePaths(t *testing.T) {
 					}
 				}
 			}
-			got, err := (&authorizeService{}).createOrUpdateUserFromGoogle(ctx, reg, project, settings, info)
+			got, err := (&service{}).createOrUpdateUserFromGoogle(ctx, reg, project, settings, info)
 			if stage == "unverified success" {
 				require.NoError(t, err)
 				require.Equal(t, created, got)

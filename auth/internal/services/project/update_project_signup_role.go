@@ -11,7 +11,7 @@ import (
 	"go.openly.dev/pointy"
 )
 
-func (s *projectService) UpdateProjectSignupRole(ctx context.Context, req *models.UpdateProjectSignupRoleRequest) (*models.UpdateProjectSignupRoleResponse, error) {
+func (s *service) UpdateProjectSignupRole(ctx context.Context, req *models.UpdateProjectSignupRoleRequest) (*models.UpdateProjectSignupRoleResponse, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

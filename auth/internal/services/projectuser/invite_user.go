@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -26,7 +26,7 @@ import (
 
 // InviteUser invites a user to a project. Creates a new user record with is_active=false
 // and sends an email invitation with activation token.
-func (s *userService) InviteUser(ctx context.Context, req *models.InviteUserRequest) (*models.UserDetails, error) {
+func (s *service) InviteUser(ctx context.Context, req *models.InviteUserRequest) (*models.ProjectUserDetails, error) {
 	account, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err
@@ -158,7 +158,7 @@ func (s *userService) InviteUser(ctx context.Context, req *models.InviteUserRequ
 		}
 	}
 
-	response := &models.UserDetails{
+	response := &models.ProjectUserDetails{
 		ID:          user.ID,
 		CreatedAt:   user.CreatedAt,
 		UpdatedAt:   user.UpdatedAt,
@@ -170,7 +170,7 @@ func (s *userService) InviteUser(ctx context.Context, req *models.InviteUserRequ
 	return response, nil
 }
 
-func (s *userService) publishInviteUserEmail(ctx context.Context, user *entities.User, project *entities.Project, account *entities.Account, loginURL *string) error {
+func (s *service) publishInviteUserEmail(ctx context.Context, user *entities.User, project *entities.Project, account *entities.Account, loginURL *string) error {
 	// Generate activation token
 	token := idutil.NanoID(64)
 	tokenHash := xhashes.SHA256(token)

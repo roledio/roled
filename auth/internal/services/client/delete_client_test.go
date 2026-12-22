@@ -44,7 +44,7 @@ func TestDeleteClientProjectGuards(t *testing.T) {
 				}
 				p.On("FindByIDAndAccountID", ctx, "project", "account").Return(project, failure).Once()
 			}
-			s := NewClientService(&configs.DefaultConfig{}, reg, nil)
+			s := NewService(&configs.DefaultConfig{}, reg, nil)
 			err := s.DeleteClient(ctx, &models.DeleteClientRequest{ProjectID: "project", ClientID: "client"})
 			require.ErrorIs(t, err, expected)
 		})
@@ -118,7 +118,7 @@ func TestDeleteClientTransaction(t *testing.T) {
 					cache.On("DeleteManyWithContext", ctx, []string{rediskeys.PermissionsByClientID("client")}).Return(nil).Once()
 				}
 			}
-			err := NewClientService(&configs.DefaultConfig{}, reg, cache).DeleteClient(ctx, &models.DeleteClientRequest{ProjectID: "project", ClientID: "client"})
+			err := NewService(&configs.DefaultConfig{}, reg, cache).DeleteClient(ctx, &models.DeleteClientRequest{ProjectID: "project", ClientID: "client"})
 			switch stage {
 			case "success":
 				require.NoError(t, err)

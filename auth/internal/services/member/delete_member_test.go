@@ -33,7 +33,7 @@ func TestMemberService_DeleteMember_SystemProjectNotFound(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(nil, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -65,7 +65,7 @@ func TestMemberService_DeleteMember_SystemProjectFindError(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(nil, dbErr)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -101,7 +101,7 @@ func TestMemberService_DeleteMember_AccessTokenNotInContext(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -143,7 +143,7 @@ func TestMemberService_DeleteMember_ProjectIDMismatch(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -185,7 +185,7 @@ func TestMemberService_DeleteMember_AccountNotInContext(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -283,7 +283,7 @@ func TestMemberService_DeleteMember_ClientJWT_SystemAccount_Success(t *testing.T
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -346,7 +346,7 @@ func TestMemberService_DeleteMember_ClientJWT_SystemAccount_LastAdmin(t *testing
 	mockMemberRepo.EXPECT().CountByAccountID(ctx, "other-account", pointy.Bool(true)).Return(1, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -444,7 +444,7 @@ func TestMemberService_DeleteMember_ClientJWT_NonSystemAccount_Success(t *testin
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -504,7 +504,7 @@ func TestMemberService_DeleteMember_ClientJWT_NonSystemAccount_DifferentAccount(
 	mockMemberRepo.EXPECT().FindByID(ctx, "target-member-id").Return(targetMember, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -558,7 +558,7 @@ func TestMemberService_DeleteMember_ClientJWT_MemberNotFound(t *testing.T) {
 	mockMemberRepo.EXPECT().FindByID(ctx, "target-member-id").Return(nil, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -656,7 +656,7 @@ func TestMemberService_DeleteMember_UserJWT_SystemAccount_Success(t *testing.T) 
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -716,7 +716,7 @@ func TestMemberService_DeleteMember_UserJWT_SystemAccount_DeleteSelf(t *testing.
 	mockMemberRepo.EXPECT().FindByID(ctx, "target-member-id").Return(targetMember, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -825,7 +825,7 @@ func TestMemberService_DeleteMember_UserJWT_NonSystemAccount_Success(t *testing.
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -896,7 +896,7 @@ func TestMemberService_DeleteMember_UserJWT_NonSystemAccount_DeleteSelf(t *testi
 	mockMemberRepo.EXPECT().FindByAccountIDAndUserID(ctx, "test-account", "current-user-id").Return(currentMember, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -968,7 +968,7 @@ func TestMemberService_DeleteMember_UserJWT_NonSystemAccount_NonAdminUser(t *tes
 	mockMemberRepo.EXPECT().FindByAccountIDAndUserID(ctx, "test-account", "current-user-id").Return(currentMember, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -1030,7 +1030,7 @@ func TestMemberService_DeleteMember_UserJWT_NonSystemAccount_DifferentAccount(t 
 	mockMemberRepo.EXPECT().FindByID(ctx, "target-member-id").Return(targetMember, nil)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -1117,7 +1117,7 @@ func TestMemberService_DeleteMember_TransactionFailure_MemberDeleteError(t *test
 	mockMemberRepo.EXPECT().Delete(ctx, targetMember).Return(0, dbErr)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -1216,7 +1216,7 @@ func TestMemberService_DeleteMember_TransactionFailure_UserDeleteError(t *testin
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(0, dbErr)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 
@@ -1312,7 +1312,7 @@ func TestMemberService_DeleteMember_TransactionFailure_AccessTokenDeleteError(t 
 	mockAccessTokenRepo.EXPECT().DeleteByUserIDAndProjectID(ctx, "target-user-id", "system-project-id").Return(0, dbErr)
 
 	// Create service
-	service := &memberService{
+	service := &service{
 		registry: mockRegistry,
 	}
 

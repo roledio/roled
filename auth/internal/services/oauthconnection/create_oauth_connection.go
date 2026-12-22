@@ -14,7 +14,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/idutil"
 )
 
-func (s *oAuthConnectionService) CreateOAuthConnection(ctx context.Context, req *models.CreateOAuthConnectionRequest) (*models.OAuthConnectionDetails, error) {
+func (s *service) CreateOAuthConnection(ctx context.Context, req *models.CreateOAuthConnectionRequest) (*models.OAuthConnectionDetails, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

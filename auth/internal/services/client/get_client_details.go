@@ -13,7 +13,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/encryptionutil"
 )
 
-func (s *clientService) GetClientDetails(ctx context.Context, req *models.GetClientDetailsRequest) (*models.ClientDetails, error) {
+func (s *service) GetClientDetails(ctx context.Context, req *models.GetClientDetailsRequest) (*models.ClientDetails, error) {
 	_, _, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err
@@ -34,7 +34,7 @@ func (s *clientService) GetClientDetails(ctx context.Context, req *models.GetCli
 	return s.buildClientDetailsWithSecret(ctx, client)
 }
 
-func (s *clientService) buildClientDetailsWithSecret(ctx context.Context, client *entities.Client) (*models.ClientDetails, error) {
+func (s *service) buildClientDetailsWithSecret(ctx context.Context, client *entities.Client) (*models.ClientDetails, error) {
 	purpose := constants.KeyPurposeClientSecret
 	derivedKey, err := encryptionutil.DeriveKey([]byte(s.defaultConfig.EncryptionMasterKey), purpose)
 	if err != nil {

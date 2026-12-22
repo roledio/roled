@@ -11,7 +11,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *resourceService) DeleteResource(ctx context.Context, req *models.DeleteResourceRequest) error {
+func (s *service) DeleteResource(ctx context.Context, req *models.DeleteResourceRequest) error {
 	// Validate project access
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {

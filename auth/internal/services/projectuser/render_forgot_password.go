@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *userService) RenderForgotPassword(ctx context.Context, req *models.RenderForgotPasswordRequest) (*models.RenderForgotPasswordResult, error) {
+func (s *service) RenderForgotPassword(ctx context.Context, req *models.RenderForgotPasswordRequest) (*models.RenderForgotPasswordResult, error) {
 	project, loginURL, err := s.validateForgotPassword(ctx, req.ClientID, req.RedirectURI)
 	if err != nil {
 		return nil, err
@@ -23,7 +23,7 @@ func (s *userService) RenderForgotPassword(ctx context.Context, req *models.Rend
 	return result, nil
 }
 
-func (s *userService) validateForgotPassword(ctx context.Context, clientID, redirectURI string) (*entities.Project, *string, error) {
+func (s *service) validateForgotPassword(ctx context.Context, clientID, redirectURI string) (*entities.Project, *string, error) {
 	clientRepo := s.registry.ClientRepository()
 	client, err := clientRepo.FindByID(ctx, clientID)
 	if err != nil {

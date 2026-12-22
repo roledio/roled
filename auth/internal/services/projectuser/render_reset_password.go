@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *userService) RenderResetPassword(ctx context.Context, req *models.RenderResetPasswordRequest) (*models.RenderResetPasswordResult, error) {
+func (s *service) RenderResetPassword(ctx context.Context, req *models.RenderResetPasswordRequest) (*models.RenderResetPasswordResult, error) {
 	if req.ProjectID != nil {
 		// If the project ID is provided, skip token validation
 		// This is used when user has successfully reset their password (token is already deleted from redis)
@@ -44,7 +44,7 @@ func (s *userService) RenderResetPassword(ctx context.Context, req *models.Rende
 	return result, nil
 }
 
-func (s *userService) validateResetPassword(ctx context.Context, redisKey string) (*models.ResetPasswordTokenData, *entities.User, *entities.Project, error) {
+func (s *service) validateResetPassword(ctx context.Context, redisKey string) (*models.ResetPasswordTokenData, *entities.User, *entities.Project, error) {
 	tokenData := models.ResetPasswordTokenData{}
 	found, err := s.redisService.GetData(ctx, redisKey, &tokenData)
 	if err != nil {

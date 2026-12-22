@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -16,7 +16,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *userService) RequestPasswordReset(ctx context.Context, req *models.RequestPasswordResetRequest) error {
+func (s *service) RequestPasswordReset(ctx context.Context, req *models.RequestPasswordResetRequest) error {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return err

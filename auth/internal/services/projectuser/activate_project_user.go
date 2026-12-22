@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -16,7 +16,7 @@ import (
 )
 
 // RenderActivateProjectUser retrieves user and project data for rendering the activation form
-func (s *userService) RenderActivateProjectUser(ctx context.Context, req *models.RenderActivateProjectUserRequest) (*models.RenderActivateProjectUserResponse, error) {
+func (s *service) RenderActivateProjectUser(ctx context.Context, req *models.RenderActivateProjectUserRequest) (*models.RenderActivateProjectUserResponse, error) {
 
 	// Get token data from Redis
 	tokenHash := xhashes.SHA256(req.Token)
@@ -68,7 +68,7 @@ func (s *userService) RenderActivateProjectUser(ctx context.Context, req *models
 }
 
 // SubmitActivateProjectUser activates the user by setting password and marking user as active
-func (s *userService) SubmitActivateProjectUser(ctx context.Context, req *models.SubmitActivateProjectUserRequest) (*models.SubmitActivateProjectUserResponse, error) {
+func (s *service) SubmitActivateProjectUser(ctx context.Context, req *models.SubmitActivateProjectUserRequest) (*models.SubmitActivateProjectUserResponse, error) {
 
 	// Validate token and get token data
 	tokenHash := xhashes.SHA256(req.Token)

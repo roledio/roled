@@ -23,7 +23,7 @@ func TestRenderForgotPasswordTemplateAndFailures(t *testing.T) {
 			app := fiber.New(fiber.Config{Views: captureViews{}})
 			service := sm.NewMockUserService(t)
 			branding := bm.NewMockService(t)
-			h := &handler{defaultConfig: &configs.DefaultConfig{}, app: app, userService: service, brandingService: branding}
+			h := &handler{defaultConfig: &configs.DefaultConfig{}, app: app, projectuserService: service, brandingService: branding}
 			if stage != "invalid" {
 				var err error
 				if stage == "service error" {
@@ -71,7 +71,7 @@ func TestRenderResetPasswordTemplateAndFailures(t *testing.T) {
 			app := fiber.New(fiber.Config{Views: captureViews{}})
 			service := sm.NewMockUserService(t)
 			branding := bm.NewMockService(t)
-			h := &handler{defaultConfig: &configs.DefaultConfig{}, app: app, userService: service, brandingService: branding}
+			h := &handler{defaultConfig: &configs.DefaultConfig{}, app: app, projectuserService: service, brandingService: branding}
 			if stage != "invalid" {
 				var err error
 				if stage == "service error" {
@@ -119,7 +119,7 @@ func TestSubmitResetPasswordTemplateAndFailures(t *testing.T) {
 			app := fiber.New(fiber.Config{Views: captureViews{}})
 			service := sm.NewMockUserService(t)
 			branding := bm.NewMockService(t)
-			h := &handler{defaultConfig: &configs.DefaultConfig{}, app: app, userService: service, brandingService: branding}
+			h := &handler{defaultConfig: &configs.DefaultConfig{}, app: app, projectuserService: service, brandingService: branding}
 			if stage != "invalid" {
 				var err error
 				if stage == "service error" {

@@ -14,7 +14,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/idutil"
 )
 
-func (s *resourceService) UpdateResource(ctx context.Context, req *models.UpdateResourceRequest) (*models.ResourceDetails, error) {
+func (s *service) UpdateResource(ctx context.Context, req *models.UpdateResourceRequest) (*models.ResourceDetails, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

@@ -53,7 +53,7 @@ func TestGetOAuthConnections_Success(t *testing.T) {
 	}
 	mockOAuthConnectionRepo.EXPECT().FindByProjectID(ctx, "proj-123").Return(connections, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionsRequest{
 		ProjectID: "proj-123",
@@ -86,7 +86,7 @@ func TestGetOAuthConnections_ProjectNotFound(t *testing.T) {
 
 	mockProjectRepo.EXPECT().FindByID(ctx, "proj-123").Return(nil, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionsRequest{
 		ProjectID: "proj-123",
@@ -117,7 +117,7 @@ func TestGetOAuthConnections_ProjectDBError(t *testing.T) {
 
 	mockProjectRepo.EXPECT().FindByID(ctx, "proj-123").Return(nil, assert.AnError)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionsRequest{
 		ProjectID: "proj-123",
@@ -154,7 +154,7 @@ func TestGetOAuthConnections_ConnectionsDBError(t *testing.T) {
 
 	mockOAuthConnectionRepo.EXPECT().FindByProjectID(ctx, "proj-123").Return(nil, assert.AnError)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionsRequest{
 		ProjectID: "proj-123",
@@ -192,7 +192,7 @@ func TestGetOAuthConnections_EmptyList(t *testing.T) {
 	connections := []entities.OAuthConnection{}
 	mockOAuthConnectionRepo.EXPECT().FindByProjectID(ctx, "proj-123").Return(connections, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionsRequest{
 		ProjectID: "proj-123",

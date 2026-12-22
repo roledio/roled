@@ -4,64 +4,60 @@ import (
 	"context"
 
 	"github.com/roledio/roled/auth/internal/configs"
-	"github.com/roledio/roled/auth/internal/constants"
+	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
-	"github.com/roledio/roled/auth/internal/queues"
 	"github.com/roledio/roled/auth/internal/repositories"
-	"github.com/roledio/roled/auth/internal/services/upload"
-	pkgredis "github.com/roledio/roled/auth/pkg/redis"
 )
 
-type UserService interface {
-	RenderVerifyEmail(ctx context.Context, req *models.VerifyEmailRequest) (*models.VerifyEmailResult, error)
-	RenderForgotPassword(ctx context.Context, req *models.RenderForgotPasswordRequest) (*models.RenderForgotPasswordResult, error)
-	SubmitForgotPassword(ctx context.Context, req *models.SubmitForgotPasswordRequest) error
-	RenderResetPassword(ctx context.Context, req *models.RenderResetPasswordRequest) (*models.RenderResetPasswordResult, error)
-	SubmitResetPassword(ctx context.Context, req *models.SubmitResetPasswordRequest) (*models.SubmitResetPasswordResult, error)
+type Service interface {
 	GetUsers(ctx context.Context, req *models.GetUsersRequest) ([]models.UserDetails, int, error)
 	GetUserDetails(ctx context.Context, req *models.GetUserDetailsRequest) (*models.UserDetails, error)
-	GetCurrentUserDetails(ctx context.Context, includePermissions bool) (*models.UserDetails, error)
-	GetExternalUserDetails(ctx context.Context, req *models.GetExternalUserDetailsRequest) (*models.UserDetails, error)
 	CreateUser(ctx context.Context, req *models.CreateUserRequest) (*models.UserDetails, error)
 	UpdateUser(ctx context.Context, req *models.UpdateUserRequest) (*models.UserDetails, error)
-	UpdateCurrentUser(ctx context.Context, req *models.UpdateCurrentUserRequest) (*models.UserDetails, error)
-	DeleteUser(ctx context.Context, req *models.DeleteUserRequest) error
-	ResendVerificationEmail(ctx context.Context, req *models.ResendVerificationEmailRequest) error
-	RequestPasswordReset(ctx context.Context, req *models.RequestPasswordResetRequest) error
-	InviteUser(ctx context.Context, req *models.InviteUserRequest) (*models.UserDetails, error)
-	RenderActivateProjectUser(ctx context.Context, req *models.RenderActivateProjectUserRequest) (*models.RenderActivateProjectUserResponse, error)
-	SubmitActivateProjectUser(ctx context.Context, req *models.SubmitActivateProjectUserRequest) (*models.SubmitActivateProjectUserResponse, error)
+	DeleteUser(ctx context.Context, req *models.GetUserDetailsRequest) error
 }
 
-type userService struct {
-	defaultConfig  *configs.DefaultConfig
-	registry       repositories.Registry
-	redisService   pkgredis.Service
-	emailPublisher queues.Publisher
-	uploadService  upload.UploadService
-	uploadBaseURL  string
+type service struct {
+	defaultConfig *configs.DefaultConfig
+	registry      repositories.Registry
 }
 
-func NewUserService(
-	defaultConfig *configs.DefaultConfig,
-	registry repositories.Registry,
-	uploadService upload.UploadService,
-	redisService pkgredis.Service,
-	emailPublisher queues.Publisher) UserService {
+func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry) Service {
+	return &service{
+		defaultConfig: defaultConfig,
+		registry:      registry,
+	}
+}
 
-	var uploadBaseURL string
-	switch defaultConfig.Upload.Driver {
-	case constants.UploadDriverLocal:
-		uploadBaseURL = defaultConfig.BaseURL + "/uploads"
-	case constants.UploadDriverS3:
-		uploadBaseURL = defaultConfig.Upload.S3.BaseURL
-	}
-	return &userService{
-		defaultConfig:  defaultConfig,
-		registry:       registry,
-		redisService:   redisService,
-		emailPublisher: emailPublisher,
-		uploadService:  uploadService,
-		uploadBaseURL:  uploadBaseURL,
-	}
+func (s *service) validateAccountUserProjects(ctx context.Context, accountID string, inputs []models.AccountUserProjectInput, isActive bool) ([]entities.UserProject, error) {
+	// projects := make([]entities.UserProject, 0, len(inputs))
+	// seen := map[string]bool{}
+	// for _, input := range inputs {
+	// 	if seen[input.ProjectID] {
+	// 		return nil, pkgerrors.ErrInvalidParams
+	// 	}
+	// 	seen[input.ProjectID] = true
+	// 	account, project, err := shared.ValidateProject(ctx, s.registry, input.ProjectID)
+	// 	if err != nil {
+	// 		return nil, err
+	// 	}
+	// 	if account.ID != accountID {
+	// 		return nil, pkgerrors.ErrInsufficientPermission
+	// 	}
+	// 	role, err := s.registry.RoleRepository().FindByIDAndProjectID(ctx, input.RoleID, project.ID)
+	// 	if err != nil {
+	// 		return nil, pkgerrors.ErrSystemError.WithError(err)
+	// 	}
+	// 	if role == nil {
+	// 		return nil, domainerrors.ErrRoleNotFound
+	// 	}
+	// 	external := strings.TrimSpace(input.ExternalUserID)
+	// 	var ext *string
+	// 	if external != "" {
+	// 		ext = &external
+	// 	}
+	// 	projects = append(projects, entities.UserProject{ID: idutil.NewID(), ProjectID: project.ID, ExternalUserID: ext, IsActive: isActive, RoleID: role.ID})
+	// }
+	// return projects, nil
+	return nil, nil
 }

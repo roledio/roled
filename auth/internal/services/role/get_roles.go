@@ -11,7 +11,7 @@ import (
 	"go.openly.dev/pointy"
 )
 
-func (s *roleService) GetRoles(ctx context.Context, req *models.GetProjectRolesRequest) ([]models.RoleDetails, int, error) {
+func (s *service) GetRoles(ctx context.Context, req *models.GetProjectRolesRequest) ([]models.RoleDetails, int, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, 0, err

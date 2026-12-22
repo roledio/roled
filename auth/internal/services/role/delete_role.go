@@ -11,7 +11,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *roleService) DeleteRole(ctx context.Context, req *models.DeleteRoleRequest) error {
+func (s *service) DeleteRole(ctx context.Context, req *models.DeleteRoleRequest) error {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return err

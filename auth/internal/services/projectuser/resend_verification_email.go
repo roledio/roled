@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -17,7 +17,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/jsonutil"
 )
 
-func (s *userService) ResendVerificationEmail(ctx context.Context, req *models.ResendVerificationEmailRequest) error {
+func (s *service) ResendVerificationEmail(ctx context.Context, req *models.ResendVerificationEmailRequest) error {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return err
@@ -73,7 +73,7 @@ func (s *userService) ResendVerificationEmail(ctx context.Context, req *models.R
 	return nil
 }
 
-func (s *userService) publishVerificationEmail(ctx context.Context, loginURL *string, user *entities.User, project *entities.Project) error {
+func (s *service) publishVerificationEmail(ctx context.Context, loginURL *string, user *entities.User, project *entities.Project) error {
 	payload := payloads.EmailPayload{
 		Type:            constants.EmailPayloadTypeVerifyEmail,
 		To:              *user.Email,

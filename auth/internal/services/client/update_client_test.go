@@ -45,7 +45,7 @@ func TestUpdateClientProjectGuards(t *testing.T) {
 				}
 				p.On("FindByIDAndAccountID", ctx, "project", "account").Return(project, failure).Once()
 			}
-			s := NewClientService(&configs.DefaultConfig{}, reg, nil)
+			s := NewService(&configs.DefaultConfig{}, reg, nil)
 			var err error
 			_, err = s.UpdateClient(ctx, &models.UpdateClientRequest{ProjectID: "project", ClientID: "client"})
 			require.ErrorIs(t, err, expected)
@@ -181,7 +181,7 @@ func TestUpdateClientPermissionsAndFailures(t *testing.T) {
 					permissions.On("FindByClientID", ctx, "client").Return([]interfaces.PermissionResource{{ID: "actual", Name: "Actual permission", ResourceName: "Records"}}, e).Once()
 				}
 			}
-			s := NewClientService(&configs.DefaultConfig{}, reg, cache)
+			s := NewService(&configs.DefaultConfig{}, reg, cache)
 			result, err := s.UpdateClient(ctx, req)
 			switch stage {
 			case "custom", "default", "empty", "nil active", "cache error":

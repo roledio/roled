@@ -10,7 +10,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *oAuthConnectionService) DeleteOAuthConnection(ctx context.Context, req *models.DeleteOAuthConnectionRequest) error {
+func (s *service) DeleteOAuthConnection(ctx context.Context, req *models.DeleteOAuthConnectionRequest) error {
 	_, _, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return err

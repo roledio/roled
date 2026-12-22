@@ -3,13 +3,14 @@ package resource
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
 	im "github.com/roledio/roled/auth/internal/repositories/interfaces/mocks"
 	rm "github.com/roledio/roled/auth/internal/repositories/mocks"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestGetResourceScopePaginationAndFailures(t *testing.T) {
@@ -54,7 +55,7 @@ func TestGetResourceScopePaginationAndFailures(t *testing.T) {
 					}
 				}
 			}
-			result, total, err := NewResourceService(reg, nil).GetResources(ctx, req)
+			result, total, err := NewService(reg, nil).GetResources(ctx, req)
 			switch stage {
 			case "success":
 				require.NoError(t, err)

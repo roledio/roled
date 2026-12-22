@@ -96,7 +96,7 @@ func TestAccessTokenService_ExchangeToken_AuthorizationCode_Success(t *testing.T
 	defaultConfig.JWT.ExpiryDuration = "1h"
 	defaultConfig.JWT.RefreshTokenExpiryDuration = "7d"
 	defaultConfig.BaseURL = "http://test.com"
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request
 	req := &models.ExchangeTokenRequest{
@@ -154,7 +154,7 @@ func TestAccessTokenService_ExchangeToken_AuthorizationCode_InvalidCode(t *testi
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request
 	req := &models.ExchangeTokenRequest{

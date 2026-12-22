@@ -15,7 +15,7 @@ import (
 	"golang.org/x/sync/singleflight"
 )
 
-type ProjectService interface {
+type Service interface {
 	GetConsoleConfig(ctx context.Context) (*models.GetConsoleConfigResponse, error)
 	GetProjects(ctx context.Context, req *models.GetProjectsRequest) ([]models.GetProjectsResponse, int, error)
 	GetProjectDetails(ctx context.Context, req *models.GetProjectDetailsRequest) (*models.ProjectDetails, error)
@@ -27,10 +27,10 @@ type ProjectService interface {
 	UpdateProjectSignupRole(ctx context.Context, req *models.UpdateProjectSignupRoleRequest) (*models.UpdateProjectSignupRoleResponse, error)
 }
 
-type projectService struct {
+type service struct {
 	defaultConfig *configs.DefaultConfig
 	registry      repositories.Registry
-	uploadService upload.UploadService
+	uploadService upload.Service
 	uploadBaseURL string
 	redis         pkgredis.Service
 
@@ -39,7 +39,7 @@ type projectService struct {
 	sfGroup singleflight.Group
 }
 
-func NewProjectService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, uploadService upload.UploadService, redis pkgredis.Service) ProjectService {
+func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, uploadService upload.Service, redis pkgredis.Service) Service {
 	var uploadBaseURL string
 	switch defaultConfig.Upload.Driver {
 	case constants.UploadDriverLocal:
@@ -47,7 +47,7 @@ func NewProjectService(defaultConfig *configs.DefaultConfig, registry repositori
 	case constants.UploadDriverS3:
 		uploadBaseURL = defaultConfig.Upload.S3.BaseURL
 	}
-	return &projectService{
+	return &service{
 		defaultConfig: defaultConfig,
 		registry:      registry,
 		uploadService: uploadService,
@@ -56,7 +56,7 @@ func NewProjectService(defaultConfig *configs.DefaultConfig, registry repositori
 	}
 }
 
-func (s *projectService) GetConsoleConfig(ctx context.Context) (*models.GetConsoleConfigResponse, error) {
+func (s *service) GetConsoleConfig(ctx context.Context) (*models.GetConsoleConfigResponse, error) {
 	projectRepo := s.registry.ProjectRepository()
 	project, err := projectRepo.FindSystem(ctx)
 	if err != nil {

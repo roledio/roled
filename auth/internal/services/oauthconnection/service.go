@@ -16,7 +16,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/encryptionutil"
 )
 
-type OAuthConnectionService interface {
+type Service interface {
 	GetOAuthConnections(ctx context.Context, req *models.GetOAuthConnectionsRequest) ([]models.OAuthConnectionDetails, error)
 	GetOAuthConnectionDetails(ctx context.Context, req *models.GetOAuthConnectionRequest) (*models.OAuthConnectionDetails, error)
 	CreateOAuthConnection(ctx context.Context, req *models.CreateOAuthConnectionRequest) (*models.OAuthConnectionDetails, error)
@@ -24,21 +24,21 @@ type OAuthConnectionService interface {
 	DeleteOAuthConnection(ctx context.Context, req *models.DeleteOAuthConnectionRequest) error
 }
 
-type oAuthConnectionService struct {
+type service struct {
 	defaultConfig *configs.DefaultConfig
 	registry      repositories.Registry
 	redisService  pkgredis.Service
 }
 
-func NewOAuthConnectionService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, redisService pkgredis.Service) OAuthConnectionService {
-	return &oAuthConnectionService{
+func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, redisService pkgredis.Service) Service {
+	return &service{
 		defaultConfig: defaultConfig,
 		registry:      registry,
 		redisService:  redisService,
 	}
 }
 
-func (s *oAuthConnectionService) encryptOAuthClientSecret(ctx context.Context, secret string) (string, error) {
+func (s *service) encryptOAuthClientSecret(ctx context.Context, secret string) (string, error) {
 	purpose := constants.KeyPurposeOAuthClientSecret
 	derivedKey, err := encryptionutil.DeriveKey([]byte(s.defaultConfig.EncryptionMasterKey), purpose)
 	if err != nil {
@@ -54,7 +54,7 @@ func (s *oAuthConnectionService) encryptOAuthClientSecret(ctx context.Context, s
 }
 
 // A system OAuth connection must exist, but its enabled state does not affect default credentials.
-func (s *oAuthConnectionService) validateSystemOAuthConnectionConfigured(ctx context.Context, projectID, provider string) error {
+func (s *service) validateSystemOAuthConnectionConfigured(ctx context.Context, projectID, provider string) error {
 	systemProject, err := s.registry.ProjectRepository().FindSystem(ctx)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to find system project", "error", err)
@@ -77,7 +77,7 @@ func (s *oAuthConnectionService) validateSystemOAuthConnectionConfigured(ctx con
 	return nil
 }
 
-func (s *oAuthConnectionService) setCustomOAuthCredentials(ctx context.Context, connection *entities.OAuthConnection, clientID, clientSecret string, scopes []string) error {
+func (s *service) setCustomOAuthCredentials(ctx context.Context, connection *entities.OAuthConnection, clientID, clientSecret string, scopes []string) error {
 	scopesStr := strings.Join(scopes, " ")
 	secretEncrypted, err := s.encryptOAuthClientSecret(ctx, clientSecret)
 	if err != nil {

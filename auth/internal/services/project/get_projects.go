@@ -10,7 +10,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *projectService) GetProjects(ctx context.Context, req *models.GetProjectsRequest) ([]models.GetProjectsResponse, int, error) {
+func (s *service) GetProjects(ctx context.Context, req *models.GetProjectsRequest) ([]models.GetProjectsResponse, int, error) {
 	// Get current account from context, should not be nil here
 	account := contextutil.GetAccount(ctx)
 	if account == nil {

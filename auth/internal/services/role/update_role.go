@@ -15,7 +15,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *roleService) UpdateRole(ctx context.Context, req *models.UpdateRoleRequest) (*models.RoleDetailsAndPermissions, error) {
+func (s *service) UpdateRole(ctx context.Context, req *models.UpdateRoleRequest) (*models.RoleDetailsAndPermissions, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *userService) GetExternalUserDetails(ctx context.Context, req *models.GetExternalUserDetailsRequest) (*models.UserDetails, error) {
+func (s *service) GetExternalUserDetails(ctx context.Context, req *models.GetExternalUserDetailsRequest) (*models.ProjectUserDetails, error) {
 	_, _, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err
@@ -19,7 +19,7 @@ func (s *userService) GetExternalUserDetails(ctx context.Context, req *models.Ge
 	return s.processGetExternalUserDetails(ctx, req)
 }
 
-func (s *userService) processGetExternalUserDetails(ctx context.Context, req *models.GetExternalUserDetailsRequest) (*models.UserDetails, error) {
+func (s *service) processGetExternalUserDetails(ctx context.Context, req *models.GetExternalUserDetailsRequest) (*models.ProjectUserDetails, error) {
 	user, err := s.registry.UserRepository().FindByProjectIDAndExternalUserIDJoinRole(ctx, req.ProjectID, req.ExternalUserID)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to find user by external user ID", "error", err)
@@ -40,7 +40,7 @@ func (s *userService) processGetExternalUserDetails(ctx context.Context, req *mo
 			permissions[i] = fmt.Sprintf("%s:%s", p.ResourceCode, p.Code)
 		}
 	}
-	return &models.UserDetails{
+	return &models.ProjectUserDetails{
 		ID:              user.ID,
 		CreatedAt:       user.CreatedAt,
 		UpdatedAt:       user.UpdatedAt,

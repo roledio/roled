@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -115,7 +115,7 @@ func TestUpdateCurrentUserIdentityAndTransaction(t *testing.T) {
 					}
 				}
 			}
-			result, err := (&userService{registry: reg}).UpdateCurrentUser(ctx, req)
+			result, err := (&service{registry: reg}).UpdateCurrentUser(ctx, req)
 			switch stage {
 			case "success", "same email", "clear email", "password":
 				require.NoError(t, err)

@@ -12,7 +12,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/singleflightutil"
 )
 
-func (s *projectService) GetProjectSettings(ctx context.Context, req *models.GetProjectSettingsRequest) (*models.ProjectSettings, error) {
+func (s *service) GetProjectSettings(ctx context.Context, req *models.GetProjectSettingsRequest) (*models.ProjectSettings, error) {
 	key := singeflightkeys.GetProjectSettings(req.ProjectID)
 	res, err, _ := singleflightutil.Do(&s.sfGroup, key, func() (*models.ProjectSettings, error) {
 		return s.getProjectSettings(ctx, req)
@@ -20,7 +20,7 @@ func (s *projectService) GetProjectSettings(ctx context.Context, req *models.Get
 	return res, err
 }
 
-func (s *projectService) getProjectSettings(ctx context.Context, req *models.GetProjectSettingsRequest) (*models.ProjectSettings, error) {
+func (s *service) getProjectSettings(ctx context.Context, req *models.GetProjectSettingsRequest) (*models.ProjectSettings, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

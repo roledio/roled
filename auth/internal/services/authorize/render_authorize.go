@@ -13,7 +13,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *authorizeService) RenderAuthorize(ctx context.Context, req *models.RenderAuthorizeRequest) (*models.RenderAuthorizeResult, error) {
+func (s *service) RenderAuthorize(ctx context.Context, req *models.RenderAuthorizeRequest) (*models.RenderAuthorizeResult, error) {
 	project, _, projectSetting, err := s.validateAuthorizeRequest(ctx, req)
 	if err != nil {
 		return nil, err
@@ -36,7 +36,7 @@ func (s *authorizeService) RenderAuthorize(ctx context.Context, req *models.Rend
 	return &res, nil
 }
 
-func (s *authorizeService) validateAuthorizeRequest(ctx context.Context, req *models.RenderAuthorizeRequest) (
+func (s *service) validateAuthorizeRequest(ctx context.Context, req *models.RenderAuthorizeRequest) (
 	*entities.Project, *entities.RedirectURI, *entities.ProjectSetting, error) {
 	clientRepo := s.registry.ClientRepository()
 	client, err := clientRepo.FindByID(ctx, req.ClientID)
@@ -98,7 +98,7 @@ func (s *authorizeService) validateAuthorizeRequest(ctx context.Context, req *mo
 	return project, redirectURI, projectSetting, nil
 }
 
-func (s *authorizeService) buildOAuthConnections(
+func (s *service) buildOAuthConnections(
 	ctx context.Context,
 	conns []entities.OAuthConnection,
 	req *models.RenderAuthorizeRequest,
@@ -147,7 +147,7 @@ func (s *authorizeService) buildOAuthConnections(
 	}
 }
 
-func (s *authorizeService) buildGoogleOAuthPath(req *models.RenderAuthorizeRequest) string {
+func (s *service) buildGoogleOAuthPath(req *models.RenderAuthorizeRequest) string {
 	query := url.Values{}
 	query.Set("client_id", req.ClientID)
 	query.Set("redirect_uri", req.RedirectURI)
@@ -158,7 +158,7 @@ func (s *authorizeService) buildGoogleOAuthPath(req *models.RenderAuthorizeReque
 	return fmt.Sprintf("/oauth/google?%s", query.Encode())
 }
 
-func (s *authorizeService) buildForgotPasswordPath(req *models.RenderAuthorizeRequest) string {
+func (s *service) buildForgotPasswordPath(req *models.RenderAuthorizeRequest) string {
 	query := url.Values{}
 	query.Set("client_id", req.ClientID)
 	query.Set("redirect_uri", req.RedirectURI)

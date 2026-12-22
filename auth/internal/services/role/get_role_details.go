@@ -10,7 +10,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *roleService) GetRoleDetails(ctx context.Context, req *models.GetRoleDetailsRequest) (*models.RoleDetails, error) {
+func (s *service) GetRoleDetails(ctx context.Context, req *models.GetRoleDetailsRequest) (*models.RoleDetails, error) {
 	_, _, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

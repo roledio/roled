@@ -13,7 +13,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *memberService) DeleteMember(ctx context.Context, req *models.DeleteMemberRequest) error {
+func (s *service) DeleteMember(ctx context.Context, req *models.DeleteMemberRequest) error {
 
 	// Validate that the access token belongs to the system project
 	accessToken, systemProject, err := s.validateMustSystemProject(ctx)
@@ -132,7 +132,7 @@ func (s *memberService) DeleteMember(ctx context.Context, req *models.DeleteMemb
 //     2.1. Check if the target member belongs to the same account
 //     2.2. Calculate admin members count, if only one admin member left, prevent deletion
 //     2.3. Proceed to delete the member
-func (s *memberService) handleDeleteMemberUsingClientJWT(ctx context.Context, req *models.DeleteMemberRequest, account *entities.Account) (*entities.Member, error) {
+func (s *service) handleDeleteMemberUsingClientJWT(ctx context.Context, req *models.DeleteMemberRequest, account *entities.Account) (*entities.Member, error) {
 	// Find the target member
 	memberRepo := s.registry.MemberRepository()
 	targetMember, err := memberRepo.FindByID(ctx, req.MemberID)
@@ -181,7 +181,7 @@ func (s *memberService) handleDeleteMemberUsingClientJWT(ctx context.Context, re
 //     2.3. If the target member user id is the same as the access token user id, prevent deletion
 //     2.4. Calculate admin members count, if only one admin member left, prevent deletion
 //     2.5. Proceed to delete the member
-func (s *memberService) handleDeleteMemberUsingUserJWT(ctx context.Context, req *models.DeleteMemberRequest, account *entities.Account,
+func (s *service) handleDeleteMemberUsingUserJWT(ctx context.Context, req *models.DeleteMemberRequest, account *entities.Account,
 	accessToken *entities.AccessToken) (*entities.Member, error) {
 
 	// Find the target member

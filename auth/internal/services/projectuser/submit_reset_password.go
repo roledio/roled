@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *userService) SubmitResetPassword(ctx context.Context, req *models.SubmitResetPasswordRequest) (*models.SubmitResetPasswordResult, error) {
+func (s *service) SubmitResetPassword(ctx context.Context, req *models.SubmitResetPasswordRequest) (*models.SubmitResetPasswordResult, error) {
 	tokenHash := xhashes.SHA256(req.Token)
 	redisKey := fmt.Sprintf("%s:%s", rediskeys.ResetPasswordPrefix, tokenHash)
 	tokenData, user, project, err := s.validateResetPassword(ctx, redisKey)

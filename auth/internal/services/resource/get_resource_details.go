@@ -10,7 +10,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *resourceService) GetResourceDetails(ctx context.Context, req *models.GetResourceDetailsRequest) (*models.ResourceDetails, error) {
+func (s *service) GetResourceDetails(ctx context.Context, req *models.GetResourceDetailsRequest) (*models.ResourceDetails, error) {
 	_, _, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

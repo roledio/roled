@@ -23,7 +23,7 @@ import (
 )
 
 func TestCreateProjectRequiresAccount(t *testing.T) {
-	s := &projectService{registry: rm.NewMockRegistry(t)}
+	s := &service{registry: rm.NewMockRegistry(t)}
 	got, err := s.CreateProject(context.Background(), &models.CreateProjectRequest{Name: "Project"})
 	require.ErrorIs(t, err, domainerrors.ErrCtxAccountNotFound)
 	assert.Nil(t, got)
@@ -135,7 +135,7 @@ func TestCreateProjectTransaction(t *testing.T) {
 				}
 				return nil
 			}).Once()
-			s := &projectService{registry: reg, defaultConfig: &configs.DefaultConfig{EncryptionMasterKey: "test-master-key"}, uploadService: uploads, uploadBaseURL: "https://uploads.example.com"}
+			s := &service{registry: reg, defaultConfig: &configs.DefaultConfig{EncryptionMasterKey: "test-master-key"}, uploadService: uploads, uploadBaseURL: "https://uploads.example.com"}
 			logo := "https://uploads.example.com/tmp/logo.png"
 			req := &models.CreateProjectRequest{Name: "Project", LogoURL: &logo, RedirectURIs: []models.RedirectURI{
 				{RedirectURI: "https://app.example.com/callback", LoginURL: "https://app.example.com/old"},

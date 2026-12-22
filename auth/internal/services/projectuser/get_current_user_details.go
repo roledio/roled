@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -17,7 +17,7 @@ import (
 //
 // The GetUserDetails method requires project validation to ensure the user has access to the specified project based on
 // the account the user belongs to, while GetCurrentUserDetails directly retrieves the user details without additional checks.
-func (s *userService) GetCurrentUserDetails(ctx context.Context, includePermissions bool) (*models.UserDetails, error) {
+func (s *service) GetCurrentUserDetails(ctx context.Context, includePermissions bool) (*models.ProjectUserDetails, error) {
 	accessToken := contextutil.GetAccessToken(ctx)
 	if accessToken == nil {
 		return nil, errors.ErrCtxAccessTokenNotFound
@@ -27,7 +27,7 @@ func (s *userService) GetCurrentUserDetails(ctx context.Context, includePermissi
 		log.WithContext(ctx).Errorw("Failed to get current user details", "error", err)
 		return nil, pkgerrors.ErrOperationNotAvailable.WithError(err)
 	}
-	return s.processGetUserDetails(ctx, &models.GetUserDetailsRequest{
+	return s.processGetUserDetails(ctx, &models.GetProjectUserDetailsRequest{
 		ProjectID:          accessToken.ProjectID,
 		UserID:             *accessToken.UserID,
 		IncludePermissions: includePermissions,

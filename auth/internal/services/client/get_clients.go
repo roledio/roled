@@ -9,7 +9,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *clientService) GetClients(ctx context.Context, req *models.GetClientsRequest) ([]models.ClientDetails, int, error) {
+func (s *service) GetClients(ctx context.Context, req *models.GetClientsRequest) ([]models.ClientDetails, int, error) {
 	_, _, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, 0, err

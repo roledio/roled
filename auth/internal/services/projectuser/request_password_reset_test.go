@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -44,7 +44,7 @@ func TestUserService_RequestPasswordReset_Success_WithoutRedirectURI(t *testing.
 	mockRedis.EXPECT().SetData(ctx, mock.AnythingOfType("string"), mock.Anything, mock.Anything).Return(nil)
 	mockPublisher.EXPECT().Publish(ctx, mock.Anything).Return(nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, mockRedis, mockPublisher)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, mockRedis, mockPublisher)
 	req := &models.RequestPasswordResetRequest{
 		ProjectID: "project-1",
 		UserID:    "user-1",
@@ -89,7 +89,7 @@ func TestUserService_RequestPasswordReset_Success_WithRedirectURI(t *testing.T) 
 	mockRedis.EXPECT().SetData(ctx, mock.AnythingOfType("string"), mock.Anything, mock.Anything).Return(nil)
 	mockPublisher.EXPECT().Publish(ctx, mock.Anything).Return(nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, mockRedis, mockPublisher)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, mockRedis, mockPublisher)
 	req := &models.RequestPasswordResetRequest{
 		ProjectID:   "project-1",
 		UserID:      "user-1",
@@ -117,7 +117,7 @@ func TestUserService_RequestPasswordReset_UserNotFound(t *testing.T) {
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
 	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(nil, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.RequestPasswordResetRequest{
 		ProjectID: "project-1",
 		UserID:    "user-1",
@@ -150,7 +150,7 @@ func TestUserService_RequestPasswordReset_UserNoEmail(t *testing.T) {
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
 	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.RequestPasswordResetRequest{
 		ProjectID: "project-1",
 		UserID:    "user-1",
@@ -183,7 +183,7 @@ func TestUserService_RequestPasswordReset_UserInactive(t *testing.T) {
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
 	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.RequestPasswordResetRequest{
 		ProjectID: "project-1",
 		UserID:    "user-1",
@@ -219,7 +219,7 @@ func TestUserService_RequestPasswordReset_RedirectURINotFound(t *testing.T) {
 	mockUserRepo.EXPECT().FindByIDAndProjectID(ctx, "user-1", "project-1").Return(user, nil)
 	mockRedirectURIRepo.EXPECT().FindByProjectIDAndRedirectURI(ctx, "project-1", "https://invalid.com/callback").Return(nil, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.RequestPasswordResetRequest{
 		ProjectID:   "project-1",
 		UserID:      "user-1",

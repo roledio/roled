@@ -34,7 +34,7 @@ func TestAccountService_GetAccountDetails_Success_SelfAccount(t *testing.T) {
 	mockRedis := redismocks.NewMockService(t)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountDetailsRequest{
@@ -80,7 +80,7 @@ func TestAccountService_GetAccountDetails_Success_SystemAccountAccessOther(t *te
 	mockAccountRepo.EXPECT().FindByID(ctx, "other-account").Return(otherAccount, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountDetailsRequest{
@@ -106,7 +106,7 @@ func TestAccountService_GetAccountDetails_AccountNotInContext(t *testing.T) {
 	mockRedis := redismocks.NewMockService(t)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountDetailsRequest{
@@ -135,7 +135,7 @@ func TestAccountService_GetAccountDetails_NonSystemAccessOtherAccount(t *testing
 	mockRedis := redismocks.NewMockService(t)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountDetailsRequest{
@@ -171,7 +171,7 @@ func TestAccountService_GetAccountDetails_SystemAccountOtherNotFound(t *testing.
 	mockAccountRepo.EXPECT().FindByID(ctx, "other-account").Return(nil, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountDetailsRequest{
@@ -208,7 +208,7 @@ func TestAccountService_GetAccountDetails_SystemAccountOtherRepoError(t *testing
 	mockAccountRepo.EXPECT().FindByID(ctx, "other-account").Return(nil, dbErr)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountDetailsRequest{

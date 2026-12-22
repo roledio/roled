@@ -43,7 +43,7 @@ func TestAccessTokenService_ExchangeToken_InvalidGrantType(t *testing.T) {
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request with invalid grant type
 	req := &models.ExchangeTokenRequest{

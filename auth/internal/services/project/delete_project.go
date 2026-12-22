@@ -12,7 +12,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *projectService) DeleteProject(ctx context.Context, req *models.DeleteProjectRequest) error {
+func (s *service) DeleteProject(ctx context.Context, req *models.DeleteProjectRequest) error {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return err

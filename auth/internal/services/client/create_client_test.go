@@ -45,7 +45,7 @@ func TestCreateClientProjectGuards(t *testing.T) {
 				}
 				p.On("FindByIDAndAccountID", ctx, "project", "account").Return(project, failure).Once()
 			}
-			s := NewClientService(&configs.DefaultConfig{}, reg, nil)
+			s := NewService(&configs.DefaultConfig{}, reg, nil)
 			var err error
 			_, err = s.CreateClient(ctx, &models.CreateClientRequest{ProjectID: "project"})
 			require.ErrorIs(t, err, expected)
@@ -125,7 +125,7 @@ func TestCreateClientTransactionAndSecret(t *testing.T) {
 					return nil
 				}).Once()
 			}
-			s := NewClientService(&configs.DefaultConfig{EncryptionMasterKey: master}, reg, nil)
+			s := NewService(&configs.DefaultConfig{EncryptionMasterKey: master}, reg, nil)
 			result, err := s.CreateClient(ctx, &models.CreateClientRequest{ProjectID: "project", Name: "App", PermissionIDs: ids})
 			if stage == "success" || stage == "no permissions" {
 				require.NoError(t, err)

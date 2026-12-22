@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -25,7 +25,7 @@ func TestUserService_GetUserDetails_Success(t *testing.T) {
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 
-	req := &models.GetUserDetailsRequest{ProjectID: "project-1", UserID: "user-1"}
+	req := &models.GetProjectUserDetailsRequest{ProjectID: "project-1", UserID: "user-1"}
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
 
@@ -49,7 +49,7 @@ func TestUserService_GetUserDetails_Success(t *testing.T) {
 	}
 	mockUserRepo.EXPECT().FindByIDAndProjectIDJoinRole(ctx, "user-1", "project-1").Return(userRow, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	userDetails, err := service.GetUserDetails(ctx, req)
 
 	assert.NoError(t, err)
@@ -73,7 +73,7 @@ func TestUserService_GetUserDetails_NotFound(t *testing.T) {
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 
-	req := &models.GetUserDetailsRequest{ProjectID: "project-1", UserID: "user-1"}
+	req := &models.GetProjectUserDetailsRequest{ProjectID: "project-1", UserID: "user-1"}
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
 
@@ -81,7 +81,7 @@ func TestUserService_GetUserDetails_NotFound(t *testing.T) {
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
 	mockUserRepo.EXPECT().FindByIDAndProjectIDJoinRole(ctx, "user-1", "project-1").Return(nil, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	userDetails, err := service.GetUserDetails(ctx, req)
 
 	assert.Nil(t, userDetails)

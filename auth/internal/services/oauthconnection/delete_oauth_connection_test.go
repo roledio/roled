@@ -48,7 +48,7 @@ func TestDeleteOAuthConnection_Success(t *testing.T) {
 		}).
 		Return(nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.DeleteOAuthConnectionRequest{
 		ProjectID: "proj-123",
@@ -78,7 +78,7 @@ func TestDeleteOAuthConnection_ProjectNotFound(t *testing.T) {
 
 	mockProjectRepo.EXPECT().FindByID(ctx, "proj-123").Return(nil, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.DeleteOAuthConnectionRequest{
 		ProjectID: "proj-123",
@@ -116,7 +116,7 @@ func TestDeleteOAuthConnection_ConnectionNotFound(t *testing.T) {
 
 	mockOAuthConnectionRepo.EXPECT().Delete(ctx, "proj-123", "google").Return(0, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.DeleteOAuthConnectionRequest{
 		ProjectID: "proj-123",
@@ -154,7 +154,7 @@ func TestDeleteOAuthConnection_DBError(t *testing.T) {
 
 	mockOAuthConnectionRepo.EXPECT().Delete(ctx, "proj-123", "google").Return(0, assert.AnError)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.DeleteOAuthConnectionRequest{
 		ProjectID: "proj-123",

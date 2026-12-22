@@ -15,7 +15,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *accessTokenService) handleAuthorizationCode(ctx context.Context, req *models.ExchangeTokenRequest, client *entities.Client,
+func (s *service) handleAuthorizationCode(ctx context.Context, req *models.ExchangeTokenRequest, client *entities.Client,
 	project *entities.Project) (*models.ExchangeTokenResponse, error) {
 	authCodeRepo := s.registry.AuthCodeRepository()
 	codeHash := xhashes.SHA256(req.AuthorizationCode)

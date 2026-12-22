@@ -10,7 +10,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/copyutil"
 )
 
-func (s *oAuthConnectionService) GetOAuthConnections(ctx context.Context, req *models.GetOAuthConnectionsRequest) ([]models.OAuthConnectionDetails, error) {
+func (s *service) GetOAuthConnections(ctx context.Context, req *models.GetOAuthConnectionsRequest) ([]models.OAuthConnectionDetails, error) {
 	_, _, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

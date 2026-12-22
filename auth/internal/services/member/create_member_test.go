@@ -140,7 +140,7 @@ func TestCreateMemberPersistenceAndActivation(t *testing.T) {
 			}
 			cfg := &configs.DefaultConfig{ActivateMemberExpiryDuration: "1h"}
 			cfg.Email.From = "%s <no-reply@example.com>"
-			s := &memberService{registry: reg, defaultConfig: cfg, redisService: redis, emailPublisher: publisher}
+			s := &service{registry: reg, defaultConfig: cfg, redisService: redis, emailPublisher: publisher}
 			req := &models.CreateMemberRequest{AccountID: "another-account", Email: "Member@Example.com"}
 			got, err := s.CreateMember(ctx, req)
 			assert.Equal(t, "account", req.AccountID, "non-system account must not select another tenant")

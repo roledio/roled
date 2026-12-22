@@ -20,19 +20,20 @@ func newApiHandlerDeps(registry repositories.Registry, redis redis.Service, serv
 		ClientService:          services.ClientService,
 		ResourceService:        services.ResourceService,
 		RoleService:            services.RoleService,
-		UserService:            services.UserService,
+		ProjectUserService:     services.ProjectUserService,
 		PermissionService:      services.PermissionService,
 		BrandingService:        services.BrandingService,
+		UserService:            services.UserService,
 	}
 }
 
 func newWebHandlerDeps(registry repositories.Registry, redis redis.Service, services *Services) *web.Dependencies {
 	return &web.Dependencies{
-		Registry:         registry,
-		Redis:            redis,
-		AuthorizeService: services.AuthorizeService,
-		UserService:      services.UserService,
-		MemberService:    services.MemberService,
-		BrandingService:  services.BrandingService,
+		Registry:           registry,
+		Redis:              redis,
+		AuthorizeService:   services.AuthorizeService,
+		ProjectUserService: services.ProjectUserService,
+		MemberService:      services.MemberService,
+		BrandingService:    services.BrandingService,
 	}
 }

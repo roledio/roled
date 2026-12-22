@@ -15,7 +15,7 @@ import (
 	"github.com/samber/lo"
 )
 
-func (s *projectService) UpdateProject(ctx context.Context, req *models.UpdateProjectRequest) (*models.ProjectDetails, error) {
+func (s *service) UpdateProject(ctx context.Context, req *models.UpdateProjectRequest) (*models.ProjectDetails, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err
@@ -130,7 +130,7 @@ func (s *projectService) UpdateProject(ctx context.Context, req *models.UpdatePr
 	return res, nil
 }
 
-func (s *projectService) deleteFile(ctx context.Context, logoURL string) error {
+func (s *service) deleteFile(ctx context.Context, logoURL string) error {
 	// The logo URL is expected to be in the format of {uploadBaseURL}/{filePath}, so we need to trim the uploadBaseURL to get the file path
 	filePath := strings.TrimPrefix(logoURL, s.uploadBaseURL+"/")
 	if filePath == logoURL { // The file path is the same as the logo URL, unable to trim the upload base URL prefix

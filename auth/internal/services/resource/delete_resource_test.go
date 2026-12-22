@@ -3,6 +3,8 @@ package resource
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
@@ -11,7 +13,6 @@ import (
 	rm "github.com/roledio/roled/auth/internal/repositories/mocks"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestDeleteResourceGuardsAndTransaction(t *testing.T) {
@@ -69,7 +70,7 @@ func TestDeleteResourceGuardsAndTransaction(t *testing.T) {
 					}
 				}
 			}
-			err := NewResourceService(reg, nil).DeleteResource(ctx, &models.DeleteResourceRequest{ProjectID: "project", ResourceID: "resource"})
+			err := NewService(reg, nil).DeleteResource(ctx, &models.DeleteResourceRequest{ProjectID: "project", ResourceID: "resource"})
 			if stage == "success" {
 				require.NoError(t, err)
 			} else {

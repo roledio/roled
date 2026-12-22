@@ -50,7 +50,7 @@ func TestGetClients(t *testing.T) {
 					clients.On("FindAll", ctx, req).Return([]entities.Client{*stored}, e).Once()
 				}
 			}
-			s := NewClientService(&configs.DefaultConfig{}, reg, nil)
+			s := NewService(&configs.DefaultConfig{}, reg, nil)
 			got, total, e := s.GetClients(ctx, req)
 			switch stage {
 			case "list":

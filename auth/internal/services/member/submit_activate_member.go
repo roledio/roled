@@ -15,7 +15,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *memberService) SubmitActivateMember(ctx context.Context, req *models.SubmitActivateMemberRequest) (*models.SubmitActivateMemberResponse, error) {
+func (s *service) SubmitActivateMember(ctx context.Context, req *models.SubmitActivateMemberRequest) (*models.SubmitActivateMemberResponse, error) {
 	tokenHash := xhashes.SHA256(req.Token)
 	redisKey := fmt.Sprintf("%s:%s", rediskeys.ActivateMemberPrefix, tokenHash)
 	tokenData, err := s.readTokenData(ctx, redisKey)

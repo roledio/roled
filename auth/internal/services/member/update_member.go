@@ -17,7 +17,7 @@ import (
 //
 // Only the is_admin field is updated; other member fields are not affected.
 // If req.IsAdmin is nil, the request is a no-op and the current state is returned.
-func (s *memberService) UpdateMember(ctx context.Context, req *models.UpdateMemberRequest) (*models.UpdateMemberResponse, error) {
+func (s *service) UpdateMember(ctx context.Context, req *models.UpdateMemberRequest) (*models.UpdateMemberResponse, error) {
 
 	// Validate that the access token belongs to the system project
 	accessToken, _, err := s.validateMustSystemProject(ctx)
@@ -90,7 +90,7 @@ func (s *memberService) UpdateMember(ctx context.Context, req *models.UpdateMemb
 //  2. Non system account:
 //     2.1. Check if the target member belongs to the same account.
 //     2.2. If demoting (is_admin = false) and target member is currently admin, check at least 2 admins exist.
-func (s *memberService) handleUpdateMemberUsingClientJWT(ctx context.Context, req *models.UpdateMemberRequest, account *entities.Account) (*entities.Member, error) {
+func (s *service) handleUpdateMemberUsingClientJWT(ctx context.Context, req *models.UpdateMemberRequest, account *entities.Account) (*entities.Member, error) {
 	// Find the target member
 	memberRepo := s.registry.MemberRepository()
 	targetMember, err := memberRepo.FindByID(ctx, req.MemberID)
@@ -137,7 +137,7 @@ func (s *memberService) handleUpdateMemberUsingClientJWT(ctx context.Context, re
 //     2.2. Caller must be an admin member.
 //     2.3. Cannot update self.
 //     2.4. Guard against demoting the last admin.
-func (s *memberService) handleUpdateMemberUsingUserJWT(ctx context.Context, req *models.UpdateMemberRequest, account *entities.Account,
+func (s *service) handleUpdateMemberUsingUserJWT(ctx context.Context, req *models.UpdateMemberRequest, account *entities.Account,
 	accessToken *entities.AccessToken) (*entities.Member, error) {
 
 	// Find the target member
@@ -199,7 +199,7 @@ func (s *memberService) handleUpdateMemberUsingUserJWT(ctx context.Context, req 
 }
 
 // guardDemoteLastAdmin returns an error if the caller is attempting to demote the last admin of an account.
-func (s *memberService) guardDemoteLastAdmin(ctx context.Context, memberRepo interface {
+func (s *service) guardDemoteLastAdmin(ctx context.Context, memberRepo interface {
 	CountByAccountID(ctx context.Context, accountID string, isAdmin *bool) (int, error)
 }, targetMember *entities.Member, isAdmin *bool) error {
 	// Only relevant when demoting (setting is_admin to false) an existing admin

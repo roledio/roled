@@ -60,7 +60,7 @@ func TestGetClientDetails(t *testing.T) {
 					links.On("FindByClientID", ctx, "client").Return([]entities.ClientPermission{{ClientID: "client", PermissionID: "read"}}, e).Once()
 				}
 			}
-			s := NewClientService(&configs.DefaultConfig{EncryptionMasterKey: master}, reg, nil)
+			s := NewService(&configs.DefaultConfig{EncryptionMasterKey: master}, reg, nil)
 			got, e := s.GetClientDetails(ctx, &models.GetClientDetailsRequest{ProjectID: "project", ClientID: "client"})
 			if stage == "details" {
 				require.NoError(t, e)

@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -61,7 +61,7 @@ func TestRenderActivateProjectUserTokenAndLookup(t *testing.T) {
 					projects.On("FindByID", ctx, "project").Return(p, e).Once()
 				}
 			}
-			res, err := (&userService{registry: reg, redisService: cache}).RenderActivateProjectUser(ctx, &models.RenderActivateProjectUserRequest{Token: "token"})
+			res, err := (&service{registry: reg, redisService: cache}).RenderActivateProjectUser(ctx, &models.RenderActivateProjectUserRequest{Token: "token"})
 			if stage == "success" {
 				require.NoError(t, err)
 				require.Equal(t, "user", res.User.ID)
@@ -159,7 +159,7 @@ func TestSubmitActivateProjectUserAtomicState(t *testing.T) {
 					}
 				}
 			}
-			res, err := (&userService{registry: reg, redisService: cache}).SubmitActivateProjectUser(ctx, &models.SubmitActivateProjectUserRequest{Token: "token", Password: password, DisplayName: "Invited User"})
+			res, err := (&service{registry: reg, redisService: cache}).SubmitActivateProjectUser(ctx, &models.SubmitActivateProjectUserRequest{Token: "token", Password: password, DisplayName: "Invited User"})
 			if stage == "success" || stage == "token delete error" {
 				require.NoError(t, err)
 				require.Equal(t, "user", res.UserID)

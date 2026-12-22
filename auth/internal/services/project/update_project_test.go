@@ -3,6 +3,8 @@ package project
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
@@ -12,7 +14,6 @@ import (
 	um "github.com/roledio/roled/auth/internal/services/upload/mocks"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestUpdateProjectTransactionAndFiles(t *testing.T) {
@@ -114,7 +115,7 @@ func TestUpdateProjectTransactionAndFiles(t *testing.T) {
 					}).Once()
 				}
 			}
-			result, err := (&projectService{registry: reg, uploadService: upload, uploadBaseURL: base}).UpdateProject(ctx, req)
+			result, err := (&service{registry: reg, uploadService: upload, uploadBaseURL: base}).UpdateProject(ctx, req)
 			switch stage {
 			case "success", "external logo", "clear logo", "delete file error":
 				require.NoError(t, err)

@@ -33,7 +33,7 @@ func (h *handler) renderActivateProjectUser(c fiber.Ctx) error {
 	if flash.UserID != "" {
 		req.UserID = &flash.UserID
 	}
-	res, err := h.userService.RenderActivateProjectUser(ctx, &req)
+	res, err := h.projectuserService.RenderActivateProjectUser(ctx, &req)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to render activate project user", "error", err)
 		return views.RenderTemplate(c, "templates/activate-project-user", templateData.WithError(err), h.defaultConfig)
@@ -62,7 +62,7 @@ func (h *handler) submitActivateProjectUser(c fiber.Ctx) error {
 		flashutil.SetData(c, flash)
 		return c.Redirect().To(redirectPath)
 	}
-	res, err := h.userService.SubmitActivateProjectUser(ctx, &req)
+	res, err := h.projectuserService.SubmitActivateProjectUser(ctx, &req)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to submit activate project user", "error", err)
 		flash := new(models.SubmitActivateProjectUserFlash)

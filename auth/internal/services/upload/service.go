@@ -11,13 +11,13 @@ import (
 	"github.com/roledio/roled/auth/pkg/errors"
 )
 
-type UploadService interface {
+type Service interface {
 	Upload(ctx context.Context, req *models.UploadFileRequest) (*models.UploadFileResponse, error)
 	Delete(ctx context.Context, path string) error
 	Move(ctx context.Context, from string, to string) error
 }
 
-func NewUploadService(defaultConfig *configs.DefaultConfig) UploadService {
+func NewService(defaultConfig *configs.DefaultConfig) Service {
 	switch defaultConfig.Upload.Driver {
 	case constants.UploadDriverLocal:
 		return newLocalUploadService(defaultConfig)

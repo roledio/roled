@@ -27,19 +27,19 @@ func TestGetProjectUserDetails(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			service := usermocks.NewMockUserService(t)
-			user := &models.UserDetails{ID: "user-id", DisplayName: "Test User", IsActive: true, Permissions: []string{"users:read"}}
-			service.EXPECT().GetUserDetails(mock.Anything, &models.GetUserDetailsRequest{
+			user := &models.ProjectUserDetails{ID: "user-id", DisplayName: "Test User", IsActive: true, Permissions: []string{"users:read"}}
+			service.EXPECT().GetUserDetails(mock.Anything, &models.GetProjectUserDetailsRequest{
 				ProjectID: "project-id", UserID: "user-id", IncludePermissions: true,
 			}).Return(user, tc.serviceError).Once()
-			h := &handler{userService: service}
+			h := &handler{projectuserService: service}
 			app := fiber.New()
 			app.Get("/projects/:project_id/users/:user_id", h.getProjectUserDetails)
 			res, err := app.Test(httptest.NewRequest(http.MethodGet, "/projects/project-id/users/user-id?include_permissions=true", nil))
 			require.NoError(t, err)
 			defer func() { require.NoError(t, res.Body.Close()) }()
 			var body struct {
-				Success bool               `json:"success"`
-				Data    models.UserDetails `json:"data"`
+				Success bool                      `json:"success"`
+				Data    models.ProjectUserDetails `json:"data"`
 				Error   struct {
 					Code    string `json:"code"`
 					Message string `json:"message"`
@@ -75,20 +75,20 @@ func TestGetCurrentUserDetails(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			service := usermocks.NewMockUserService(t)
-			user := &models.UserDetails{ID: "current-user", DisplayName: "Current User", IsActive: true}
+			user := &models.ProjectUserDetails{ID: "current-user", DisplayName: "Current User", IsActive: true}
 			if tc.includePermissions {
 				user.Permissions = []string{"users:read"}
 			}
 			service.EXPECT().GetCurrentUserDetails(mock.Anything, tc.includePermissions).Return(user, tc.serviceError).Once()
-			h := &handler{userService: service}
+			h := &handler{projectuserService: service}
 			app := fiber.New()
 			app.Get("/users/me", h.getCurrentUserDetails)
 			res, err := app.Test(httptest.NewRequest(http.MethodGet, "/users/me"+tc.query, nil))
 			require.NoError(t, err)
 			defer func() { require.NoError(t, res.Body.Close()) }()
 			var body struct {
-				Success bool               `json:"success"`
-				Data    models.UserDetails `json:"data"`
+				Success bool                      `json:"success"`
+				Data    models.ProjectUserDetails `json:"data"`
 				Error   struct {
 					Code    string `json:"code"`
 					Message string `json:"message"`
@@ -113,24 +113,24 @@ func TestCreateProjectUser(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
 		body         string
-		request      *models.CreateUserRequest
+		request      *models.CreateProjectUserRequest
 		serviceError error
 		wantError    *pkgerrors.CustomError
 	}{
 		{
 			name:    "email and password",
 			body:    `{"display_name":"Test User","email":"user@example.com","password":"password123","role_id":"role-id"}`,
-			request: &models.CreateUserRequest{ProjectID: "project-id", DisplayName: "Test User", Email: "user@example.com", Password: "password123", RoleID: "role-id"},
+			request: &models.CreateProjectUserRequest{ProjectID: "project-id", DisplayName: "Test User", Email: "user@example.com", Password: "password123", RoleID: "role-id"},
 		},
 		{
 			name:    "external user without password",
 			body:    `{"display_name":"External User","external_user_id":"external-id"}`,
-			request: &models.CreateUserRequest{ProjectID: "project-id", DisplayName: "External User", ExternalUserID: "external-id"},
+			request: &models.CreateProjectUserRequest{ProjectID: "project-id", DisplayName: "External User", ExternalUserID: "external-id"},
 		},
 		{
 			name:         "duplicate email",
 			body:         `{"display_name":"Test User","email":"user@example.com","password":"password123"}`,
-			request:      &models.CreateUserRequest{ProjectID: "project-id", DisplayName: "Test User", Email: "user@example.com", Password: "password123"},
+			request:      &models.CreateProjectUserRequest{ProjectID: "project-id", DisplayName: "Test User", Email: "user@example.com", Password: "password123"},
 			serviceError: customerrors.ErrUserEmailAlreadyUsed, wantError: &customerrors.ErrUserEmailAlreadyUsed,
 		},
 		{name: "missing display name", body: `{"external_user_id":"external-id"}`, wantError: &pkgerrors.ErrInvalidParams},
@@ -143,11 +143,11 @@ func TestCreateProjectUser(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			service := usermocks.NewMockUserService(t)
-			user := &models.UserDetails{ID: "new-user", DisplayName: "Created User", IsActive: true}
+			user := &models.ProjectUserDetails{ID: "new-user", DisplayName: "Created User", IsActive: true}
 			if tc.request != nil {
 				service.EXPECT().CreateUser(mock.Anything, tc.request).Return(user, tc.serviceError).Once()
 			}
-			h := &handler{userService: service}
+			h := &handler{projectuserService: service}
 			app := fiber.New()
 			app.Post("/projects/:project_id/users", h.createProjectUser)
 			req := httptest.NewRequest(http.MethodPost, "/projects/project-id/users", strings.NewReader(tc.body))
@@ -156,8 +156,8 @@ func TestCreateProjectUser(t *testing.T) {
 			require.NoError(t, err)
 			defer func() { require.NoError(t, res.Body.Close()) }()
 			var body struct {
-				Success bool               `json:"success"`
-				Data    models.UserDetails `json:"data"`
+				Success bool                      `json:"success"`
+				Data    models.ProjectUserDetails `json:"data"`
 				Error   struct {
 					Code    string `json:"code"`
 					Message string `json:"message"`

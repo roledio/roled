@@ -12,7 +12,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *accountService) UpdateAccount(ctx context.Context, req *models.UpdateAccountRequest) (*models.UpdateAccountResponse, error) {
+func (s *service) UpdateAccount(ctx context.Context, req *models.UpdateAccountRequest) (*models.UpdateAccountResponse, error) {
 	// Get current account from context, should not be nil here
 	account := contextutil.GetAccount(ctx)
 	if account == nil {

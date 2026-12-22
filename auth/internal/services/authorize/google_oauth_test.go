@@ -327,7 +327,7 @@ func TestAuthorizeService_InitiateGoogleOAuth_Success(t *testing.T) {
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthRequest{
 		RenderAuthorizeRequest: models.RenderAuthorizeRequest{
@@ -359,7 +359,7 @@ func TestAuthorizeService_InitiateGoogleOAuth_ValidationFailed(t *testing.T) {
 	mockClientRepo.EXPECT().FindByID(ctx, "invalid-client").Return(nil, nil)
 
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	req := &models.GoogleOAuthRequest{
 		RenderAuthorizeRequest: models.RenderAuthorizeRequest{
@@ -443,7 +443,7 @@ func TestAuthorizeService_InitiateGoogleOAuth_RedisError(t *testing.T) {
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthRequest{
 		RenderAuthorizeRequest: models.RenderAuthorizeRequest{
@@ -605,7 +605,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_ExistingIdentity(t *
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthCallbackRequest{
 		Code:  "google-auth-code",
@@ -769,7 +769,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_NewUser_SystemProjec
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthCallbackRequest{
 		Code:  "google-auth-code",
@@ -935,7 +935,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_NewUser_NonSystemPro
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthCallbackRequest{
 		Code:  "google-auth-code",
@@ -1089,7 +1089,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_UserExistsByEmail(t 
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthCallbackRequest{
 		Code:  "google-auth-code",
@@ -1111,7 +1111,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_TransactionNotFound(t *testi
 	mockRedisService.EXPECT().GetData(ctx, mock.Anything, mock.AnythingOfType("*models.GoogleOAuthTransaction")).Return(false, nil)
 
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAuthorizeService(&defaultConfig, nil, mockRedisService, nil)
+	service := NewService(&defaultConfig, nil, mockRedisService, nil)
 
 	req := &models.GoogleOAuthCallbackRequest{
 		Code:  "google-auth-code",
@@ -1212,7 +1212,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_TokenExchangeFailed(t *testi
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthCallbackRequest{
 		Code:  "bad-code",
@@ -1314,7 +1314,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_IDTokenMissing(t *testing.T)
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthCallbackRequest{
 		Code:  "code",
@@ -1456,7 +1456,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_UserInactive(t *testing.T) {
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.BaseURL = "http://localhost:3000"
 	defaultConfig.EncryptionMasterKey = "test-master-key-32-bytes-long!!"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, mockRedisService, nil)
+	service := NewService(&defaultConfig, mockRegistry, mockRedisService, nil)
 
 	req := &models.GoogleOAuthCallbackRequest{
 		Code:  "google-auth-code",

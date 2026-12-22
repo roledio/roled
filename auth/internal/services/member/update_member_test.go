@@ -27,7 +27,7 @@ func TestMemberService_UpdateMember_SystemProjectNotFound(t *testing.T) {
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(nil, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -51,7 +51,7 @@ func TestMemberService_UpdateMember_AccessTokenNotFound(t *testing.T) {
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -76,7 +76,7 @@ func TestMemberService_UpdateMember_AccountNotFound(t *testing.T) {
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -106,7 +106,7 @@ func TestMemberService_UpdateMember_MemberNotFound(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(nil, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -138,7 +138,7 @@ func TestMemberService_UpdateMember_ClientJWT_NonSystemAccount_DifferentAccount(
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(targetMember, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -170,7 +170,7 @@ func TestMemberService_UpdateMember_SystemAccount_AccountIDMismatch(t *testing.T
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(targetMember, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID:  "member-id",
@@ -204,7 +204,7 @@ func TestMemberService_UpdateMember_ClientJWT_DemoteLastAdmin(t *testing.T) {
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(targetMember, nil)
 	mockMemberRepo.EXPECT().CountByAccountID(ctx, "acc-1", pointy.Bool(true)).Return(1, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -236,7 +236,7 @@ func TestMemberService_UpdateMember_ClientJWT_NoOp(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(targetMember, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -270,7 +270,7 @@ func TestMemberService_UpdateMember_ClientJWT_UpdateSuccess(t *testing.T) {
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(targetMember, nil)
 	mockMemberRepo.EXPECT().Update(ctx, targetMember).Return(1, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -303,7 +303,7 @@ func TestMemberService_UpdateMember_UserJWT_UpdateSelf(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(systemProject, nil)
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(targetMember, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -337,7 +337,7 @@ func TestMemberService_UpdateMember_UserJWT_NonSystemAccount_CallerNotAdmin(t *t
 	mockMemberRepo.EXPECT().FindByID(ctx, "target-member-id").Return(targetMember, nil)
 	mockMemberRepo.EXPECT().FindByAccountIDAndUserID(ctx, "acc-1", "current-user").Return(callerMember, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "target-member-id",
@@ -372,7 +372,7 @@ func TestMemberService_UpdateMember_UserJWT_NonSystemAccount_Success(t *testing.
 	mockMemberRepo.EXPECT().FindByAccountIDAndUserID(ctx, "acc-1", "current-user").Return(callerMember, nil)
 	mockMemberRepo.EXPECT().Update(ctx, targetMember).Return(1, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "target-member-id",
@@ -406,7 +406,7 @@ func TestMemberService_UpdateMember_UpdateByID_NoRowsAffected(t *testing.T) {
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(targetMember, nil)
 	mockMemberRepo.EXPECT().Update(ctx, targetMember).Return(0, nil)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",
@@ -440,7 +440,7 @@ func TestMemberService_UpdateMember_UpdateByID_Error(t *testing.T) {
 	mockMemberRepo.EXPECT().FindByID(ctx, "member-id").Return(targetMember, nil)
 	mockMemberRepo.EXPECT().Update(ctx, targetMember).Return(0, dbErr)
 
-	service := &memberService{registry: mockRegistry}
+	service := &service{registry: mockRegistry}
 
 	req := &models.UpdateMemberRequest{
 		MemberID: "member-id",

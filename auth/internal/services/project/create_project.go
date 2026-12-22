@@ -22,7 +22,7 @@ import (
 	"go.openly.dev/pointy"
 )
 
-func (s *projectService) CreateProject(ctx context.Context, req *models.CreateProjectRequest) (*models.ProjectDetails, error) {
+func (s *service) CreateProject(ctx context.Context, req *models.CreateProjectRequest) (*models.ProjectDetails, error) {
 	// Get current account from context, should not be nil here
 	account := contextutil.GetAccount(ctx)
 	if account == nil {
@@ -179,7 +179,7 @@ func (s *projectService) CreateProject(ctx context.Context, req *models.CreatePr
 	return &result, nil
 }
 
-func (s *projectService) checkUploadLogoURL(logoURL *string) (*string, bool) {
+func (s *service) checkUploadLogoURL(logoURL *string) (*string, bool) {
 	if logoURL == nil {
 		return nil, false
 	}
@@ -191,7 +191,7 @@ func (s *projectService) checkUploadLogoURL(logoURL *string) (*string, bool) {
 	return logoURL, false
 }
 
-func (s *projectService) moveFileFromTmp(ctx context.Context, logoURL string) error {
+func (s *service) moveFileFromTmp(ctx context.Context, logoURL string) error {
 	// Extract the file path after /tmp
 	tmpIndex := strings.Index(logoURL, "tmp/")
 	if tmpIndex == -1 {
@@ -213,7 +213,7 @@ func (s *projectService) moveFileFromTmp(ctx context.Context, logoURL string) er
 	return nil
 }
 
-func (s *projectService) getDefaultResourceMapping() map[string][]string {
+func (s *service) getDefaultResourceMapping() map[string][]string {
 	return map[string][]string{
 		constants.ResourceCodeAccounts: {constants.ActionRead},
 		constants.ResourceCodeProjects: {constants.ActionRead},
@@ -250,7 +250,7 @@ func (s *projectService) getDefaultResourceMapping() map[string][]string {
 	}
 }
 
-func (s *projectService) buildResourcesAndPermissions(accountID, projectID, clientID string) ([]entities.Resource,
+func (s *service) buildResourcesAndPermissions(accountID, projectID, clientID string) ([]entities.Resource,
 	[]entities.Permission, []entities.ClientPermission) {
 	mapping := s.getDefaultResourceMapping()
 	resources := []entities.Resource{}
@@ -292,7 +292,7 @@ func (s *projectService) buildResourcesAndPermissions(accountID, projectID, clie
 	return resources, permissions, clientPermissions
 }
 
-func (s *projectService) generateClientSecret(ctx context.Context) (string, error) {
+func (s *service) generateClientSecret(ctx context.Context) (string, error) {
 	purpose := pkgconstants.KeyPurposeClientSecret
 	derivedKey, err := encryptionutil.DeriveKey([]byte(s.defaultConfig.EncryptionMasterKey), purpose)
 	if err != nil {

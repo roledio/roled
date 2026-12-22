@@ -17,7 +17,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *accessTokenService) ExchangeToken(ctx context.Context, req *models.ExchangeTokenRequest) (*models.ExchangeTokenResponse, error) {
+func (s *service) ExchangeToken(ctx context.Context, req *models.ExchangeTokenRequest) (*models.ExchangeTokenResponse, error) {
 	clientRepo := s.registry.ClientRepository()
 	client, err := clientRepo.FindByID(ctx, req.ClientID)
 	if err != nil {
@@ -59,7 +59,7 @@ func (s *accessTokenService) ExchangeToken(ctx context.Context, req *models.Exch
 	return nil, errors.ErrInvalidGrantType
 }
 
-func (s *accessTokenService) buildAccessToken(ctx context.Context, grantType string, client *entities.Client, project *entities.Project,
+func (s *service) buildAccessToken(ctx context.Context, grantType string, client *entities.Client, project *entities.Project,
 	accountID string, userID *string) *entities.AccessToken {
 	tokenID := idutil.NewID()
 	issuedAt := time.Now()
@@ -79,7 +79,7 @@ func (s *accessTokenService) buildAccessToken(ctx context.Context, grantType str
 	return &accessToken
 }
 
-func (s *accessTokenService) buildRefreshToken(ctx context.Context, client *entities.Client, project *entities.Project,
+func (s *service) buildRefreshToken(ctx context.Context, client *entities.Client, project *entities.Project,
 	accountID string, userID *string) (*entities.RefreshToken, string) {
 	refreshTokenPlain := idutil.NanoID(64)
 	refreshTokenHash := xhashes.SHA256(refreshTokenPlain)
@@ -99,7 +99,7 @@ func (s *accessTokenService) buildRefreshToken(ctx context.Context, client *enti
 	}, refreshTokenPlain
 }
 
-func (s *accessTokenService) buildJWT(ctx context.Context, accessToken *entities.AccessToken) (string, error) {
+func (s *service) buildJWT(ctx context.Context, accessToken *entities.AccessToken) (string, error) {
 	expiredAt := accessToken.IssuedAt.Add(time.Duration(*accessToken.ExpiresIn) * time.Second)
 	claims := models.JWTClaims{
 		RegisteredClaims: jwt.RegisteredClaims{
@@ -124,7 +124,7 @@ func (s *accessTokenService) buildJWT(ctx context.Context, accessToken *entities
 	return jwt, nil
 }
 
-func (s *accessTokenService) parseAccessTokenExpiry(ctx context.Context, issuedAt time.Time) time.Duration {
+func (s *service) parseAccessTokenExpiry(ctx context.Context, issuedAt time.Time) time.Duration {
 	format := s.defaultConfig.JWT.ExpiryDuration
 	duration, err := tparse.AbsoluteDuration(issuedAt, format)
 	if err != nil {
@@ -134,7 +134,7 @@ func (s *accessTokenService) parseAccessTokenExpiry(ctx context.Context, issuedA
 	return duration
 }
 
-func (s *accessTokenService) parseRefreshTokenExpiry(ctx context.Context, issuedAt time.Time) time.Duration {
+func (s *service) parseRefreshTokenExpiry(ctx context.Context, issuedAt time.Time) time.Duration {
 	format := s.defaultConfig.JWT.RefreshTokenExpiryDuration
 	duration, err := tparse.AbsoluteDuration(issuedAt, format)
 	if err != nil {

@@ -3,13 +3,14 @@ package role
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
 	im "github.com/roledio/roled/auth/internal/repositories/interfaces/mocks"
 	rm "github.com/roledio/roled/auth/internal/repositories/mocks"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestGetRoleScopePaginationAndFailures(t *testing.T) {
@@ -59,7 +60,7 @@ func TestGetRoleScopePaginationAndFailures(t *testing.T) {
 					}
 				}
 			}
-			result, total, err := NewRoleService(reg, nil).GetRoles(ctx, req)
+			result, total, err := NewService(reg, nil).GetRoles(ctx, req)
 			switch stage {
 			case "success":
 				require.NoError(t, err)

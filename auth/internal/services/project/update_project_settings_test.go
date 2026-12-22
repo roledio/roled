@@ -73,7 +73,7 @@ func TestProjectService_UpdateProjectSettings_Success(t *testing.T) {
 	mockProjectSettingRepo.EXPECT().Update(ctx, existingSetting).Return(1, nil)
 	mockRedisService.EXPECT().DeleteManyWithContext(ctx, []string{rediskeys.ProjectSettingByProjectID(projectID)}).Return(nil)
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),
@@ -109,7 +109,7 @@ func TestProjectService_UpdateProjectSettings_SignupDisabled_NoRoleRequired(t *t
 	mockProjectSettingRepo.EXPECT().Update(ctx, existingSetting).Return(1, nil)
 	mockRedisService.EXPECT().DeleteManyWithContext(ctx, []string{rediskeys.ProjectSettingByProjectID(projectID)}).Return(nil)
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(false),
@@ -142,7 +142,7 @@ func TestProjectService_UpdateProjectSettings_SignupEnabled_NoRole_ReturnsError(
 	mockProjectRepo.EXPECT().FindByID(ctx, projectID).Return(project, nil)
 	mockProjectSettingRepo.EXPECT().FindByProjectID(ctx, projectID).Return(existingSetting, nil)
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),
@@ -171,7 +171,7 @@ func TestProjectService_UpdateProjectSettings_SettingsNotFound(t *testing.T) {
 	mockProjectRepo.EXPECT().FindByID(ctx, projectID).Return(project, nil)
 	mockProjectSettingRepo.EXPECT().FindByProjectID(ctx, projectID).Return(nil, nil) // nil = not found
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),
@@ -205,7 +205,7 @@ func TestProjectService_UpdateProjectSettings_RoleNotFound(t *testing.T) {
 	mockProjectSettingRepo.EXPECT().FindByProjectID(ctx, projectID).Return(existingSetting, nil)
 	mockRoleRepo.EXPECT().FindByIDAndProjectID(ctx, roleID, projectID).Return(nil, nil) // nil = not found
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),
@@ -240,7 +240,7 @@ func TestProjectService_UpdateProjectSettings_InvalidRoleID_ReturnsError(t *test
 	// Role exists in DB but FindByIDAndProjectID returns nil because project_id doesn't match
 	mockRoleRepo.EXPECT().FindByIDAndProjectID(ctx, roleID, projectID).Return(nil, nil)
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),
@@ -271,7 +271,7 @@ func TestProjectService_UpdateProjectSettings_FindSettingsRepoError(t *testing.T
 	mockProjectRepo.EXPECT().FindByID(ctx, projectID).Return(project, nil)
 	mockProjectSettingRepo.EXPECT().FindByProjectID(ctx, projectID).Return(nil, dbErr)
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),
@@ -306,7 +306,7 @@ func TestProjectService_UpdateProjectSettings_FindRoleRepoError(t *testing.T) {
 	mockProjectSettingRepo.EXPECT().FindByProjectID(ctx, projectID).Return(existingSetting, nil)
 	mockRoleRepo.EXPECT().FindByIDAndProjectID(ctx, roleID, projectID).Return(nil, dbErr)
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),
@@ -343,7 +343,7 @@ func TestProjectService_UpdateProjectSettings_UpdateRepoError(t *testing.T) {
 	mockRoleRepo.EXPECT().FindByIDAndProjectID(ctx, roleID, projectID).Return(role, nil)
 	mockProjectSettingRepo.EXPECT().Update(ctx, existingSetting).Return(0, dbErr)
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),
@@ -379,7 +379,7 @@ func TestProjectService_UpdateProjectSettings_ZeroRowsAffected(t *testing.T) {
 	mockRoleRepo.EXPECT().FindByIDAndProjectID(ctx, roleID, projectID).Return(role, nil)
 	mockProjectSettingRepo.EXPECT().Update(ctx, existingSetting).Return(0, nil) // 0 rows affected
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 	req := &models.UpdateProjectSettingsRequest{
 		ProjectID:               projectID,
 		IsSignupEnabled:         pointy.Bool(true),

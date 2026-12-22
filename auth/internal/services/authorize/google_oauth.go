@@ -39,7 +39,7 @@ const (
 )
 
 // InitiateGoogleOAuth initiates the Google OAuth flow
-func (s *authorizeService) InitiateGoogleOAuth(ctx context.Context, req *models.GoogleOAuthRequest) (string, error) {
+func (s *service) InitiateGoogleOAuth(ctx context.Context, req *models.GoogleOAuthRequest) (string, error) {
 	// Validate the authorization request first
 	project, _, _, err := s.validateAuthorizeRequest(ctx, &req.RenderAuthorizeRequest)
 	if err != nil {
@@ -81,7 +81,7 @@ func (s *authorizeService) InitiateGoogleOAuth(ctx context.Context, req *models.
 }
 
 // HandleGoogleOAuthCallback handles the callback from Google OAuth
-func (s *authorizeService) HandleGoogleOAuthCallback(ctx context.Context, req *models.GoogleOAuthCallbackRequest) (string, error) {
+func (s *service) HandleGoogleOAuthCallback(ctx context.Context, req *models.GoogleOAuthCallbackRequest) (string, error) {
 	// Retrieve the transaction from Redis
 	cacheKey := rediskeys.GoogleOAuthTransaction(req.State)
 	var transaction models.GoogleOAuthTransaction
@@ -217,7 +217,7 @@ func (s *authorizeService) HandleGoogleOAuthCallback(ctx context.Context, req *m
 }
 
 // createOrUpdateUserFromGoogle creates or updates a user from Google OAuth information
-func (s *authorizeService) createOrUpdateUserFromGoogle(ctx context.Context, registry repositories.Registry, project *entities.Project, projectSetting *entities.ProjectSetting, googleUserInfo *models.GoogleUserInfo) (*entities.User, error) {
+func (s *service) createOrUpdateUserFromGoogle(ctx context.Context, registry repositories.Registry, project *entities.Project, projectSetting *entities.ProjectSetting, googleUserInfo *models.GoogleUserInfo) (*entities.User, error) {
 	userRepo := registry.UserRepository()
 	userIdentityRepo := registry.UserIdentityRepository()
 
@@ -373,7 +373,7 @@ func (s *authorizeService) createOrUpdateUserFromGoogle(ctx context.Context, reg
 	return user, nil
 }
 
-func (s *authorizeService) validateGoogleOAuthConnection(ctx context.Context, project *entities.Project) (*oauth2.Config, error) {
+func (s *service) validateGoogleOAuthConnection(ctx context.Context, project *entities.Project) (*oauth2.Config, error) {
 	provider := constants.OAuthProviderGoogle
 	oauthConn, err := s.registry.OAuthConnectionRepository().FindByProjectIDAndProvider(ctx, project.ID, provider)
 	if err != nil {
@@ -437,7 +437,7 @@ func (s *authorizeService) validateGoogleOAuthConnection(ctx context.Context, pr
 	return googleOAuthConfig, nil
 }
 
-func (s *authorizeService) decryptOAuthClientSecret(ctx context.Context, encrypted string) (string, error) {
+func (s *service) decryptOAuthClientSecret(ctx context.Context, encrypted string) (string, error) {
 	purpose := constants.KeyPurposeOAuthClientSecret
 	derivedKey, err := encryptionutil.DeriveKey([]byte(s.defaultConfig.EncryptionMasterKey), purpose)
 	if err != nil {

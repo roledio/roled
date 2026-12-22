@@ -12,7 +12,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *accessTokenService) GetCurrentAccessToken(ctx context.Context) (*models.AccessTokenDetails, error) {
+func (s *service) GetCurrentAccessToken(ctx context.Context) (*models.AccessTokenDetails, error) {
 	// Get current access token from context, should not be nil here
 	accessToken := contextutil.GetAccessToken(ctx)
 	if accessToken == nil {

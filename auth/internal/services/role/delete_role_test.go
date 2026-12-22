@@ -3,6 +3,8 @@ package role
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
@@ -11,7 +13,6 @@ import (
 	rm "github.com/roledio/roled/auth/internal/repositories/mocks"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestDeleteRoleTransaction(t *testing.T) {
@@ -69,7 +70,7 @@ func TestDeleteRoleTransaction(t *testing.T) {
 					}
 				}
 			}
-			err := NewRoleService(reg, nil).DeleteRole(ctx, &models.DeleteRoleRequest{ProjectID: "project", RoleID: "role"})
+			err := NewService(reg, nil).DeleteRole(ctx, &models.DeleteRoleRequest{ProjectID: "project", RoleID: "role"})
 			if stage == "success" {
 				require.NoError(t, err)
 			} else {

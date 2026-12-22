@@ -16,13 +16,6 @@ import (
 	"github.com/roledio/roled/auth/internal/queues/handlers"
 	"github.com/roledio/roled/auth/internal/queues/publishers"
 	"github.com/roledio/roled/auth/internal/repositories"
-	"github.com/roledio/roled/auth/internal/services/accesstoken"
-	"github.com/roledio/roled/auth/internal/services/account"
-	"github.com/roledio/roled/auth/internal/services/authorize"
-	"github.com/roledio/roled/auth/internal/services/member"
-	"github.com/roledio/roled/auth/internal/services/project"
-	"github.com/roledio/roled/auth/internal/services/upload"
-	"github.com/roledio/roled/auth/internal/services/user"
 	"github.com/roledio/roled/auth/pkg/email"
 	"github.com/roledio/roled/auth/pkg/newrelic"
 	"github.com/roledio/roled/auth/pkg/redis"
@@ -30,21 +23,13 @@ import (
 )
 
 type App struct {
-	config           *configs.DefaultConfig
-	db               *sqlx.DB
-	redisService     redis.Service
-	emailService     email.Service
-	authorizeService authorize.AuthorizeService
-	projectService   project.ProjectService
-	tokenService     accesstoken.AccessTokenService
-	accountService   account.AccountService
-	userService      user.UserService
-	memberService    member.MemberService
-	uploadService    upload.UploadService
-	queueHandlers    QueueHandlers
-	queuePublishers  QueuePublishers
-	logger           *fiberzap.LoggerConfig
-	app              *fiber.App
+	config          *configs.DefaultConfig
+	db              *sqlx.DB
+	redisService    redis.Service
+	queueHandlers   QueueHandlers
+	queuePublishers QueuePublishers
+	logger          *fiberzap.LoggerConfig
+	app             *fiber.App
 }
 
 func NewApp(config *configs.DefaultConfig) (*App, error) {
@@ -103,21 +88,13 @@ func NewApp(config *configs.DefaultConfig) (*App, error) {
 	app := setupFiberApp(config, newrelicService.GetApplication(), registry, redisService, services)
 
 	return &App{
-		config:           config,
-		db:               db,
-		redisService:     redisService,
-		emailService:     emailService,
-		authorizeService: services.AuthorizeService,
-		projectService:   services.ProjectService,
-		tokenService:     services.TokenService,
-		accountService:   services.AccountService,
-		userService:      services.UserService,
-		memberService:    services.MemberService,
-		uploadService:    services.UploadService,
-		queueHandlers:    queueHandlers,
-		queuePublishers:  queuePublishers,
-		logger:           fiberlogger,
-		app:              app,
+		config:          config,
+		db:              db,
+		redisService:    redisService,
+		queueHandlers:   queueHandlers,
+		queuePublishers: queuePublishers,
+		logger:          fiberlogger,
+		app:             app,
 	}, nil
 }
 

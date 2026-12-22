@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -21,7 +21,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *userService) SubmitForgotPassword(ctx context.Context, req *models.SubmitForgotPasswordRequest) error {
+func (s *service) SubmitForgotPassword(ctx context.Context, req *models.SubmitForgotPasswordRequest) error {
 	project, loginURL, err := s.validateForgotPassword(ctx, req.ClientID, req.RedirectURI)
 	if err != nil {
 		return err
@@ -84,7 +84,7 @@ func (s *userService) SubmitForgotPassword(ctx context.Context, req *models.Subm
 	return nil
 }
 
-func (s *userService) publishResetPasswordEmail(ctx context.Context, token string, user *entities.User, project *entities.Project) error {
+func (s *service) publishResetPasswordEmail(ctx context.Context, token string, user *entities.User, project *entities.Project) error {
 	payload := payloads.EmailPayload{
 		Type:            constants.EmailPayloadTypeResetPassword,
 		To:              *user.Email,

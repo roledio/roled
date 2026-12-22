@@ -43,7 +43,7 @@ func TestProjectService_GetConsoleConfig_Success(t *testing.T) {
 	mockClientRepo.EXPECT().FindByProjectIDAndIsDefault(ctx, "console-project-id", true).Return(client, nil)
 
 	// Create service
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 
 	// Execute
 	result, err := service.GetConsoleConfig(ctx)
@@ -70,7 +70,7 @@ func TestProjectService_GetConsoleConfig_ProjectNotFound(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(nil, nil)
 
 	// Create service
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 
 	// Execute
 	result, err := service.GetConsoleConfig(ctx)
@@ -97,7 +97,7 @@ func TestProjectService_GetConsoleConfig_DatabaseError(t *testing.T) {
 	mockProjectRepo.EXPECT().FindSystem(ctx).Return(nil, dbErr)
 
 	// Create service
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 
 	// Execute
 	result, err := service.GetConsoleConfig(ctx)

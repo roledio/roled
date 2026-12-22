@@ -3,13 +3,14 @@ package resource
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
 	im "github.com/roledio/roled/auth/internal/repositories/interfaces/mocks"
 	rm "github.com/roledio/roled/auth/internal/repositories/mocks"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestGetResourceDetailsFailuresAndMapping(t *testing.T) {
@@ -44,7 +45,7 @@ func TestGetResourceDetailsFailuresAndMapping(t *testing.T) {
 					p.On("FindByResourceIDsAndSearch", ctx, []string{"id"}, "").Return([]entities.Permission{{ID: "read", ResourceID: "id", Name: "Read", Code: "read"}}, e).Once()
 				}
 			}
-			result, err := NewResourceService(reg, nil).GetResourceDetails(ctx, &models.GetResourceDetailsRequest{ProjectID: "project", ResourceID: "id"})
+			result, err := NewService(reg, nil).GetResourceDetails(ctx, &models.GetResourceDetailsRequest{ProjectID: "project", ResourceID: "id"})
 			if stage == "success" {
 				require.NoError(t, err)
 				require.Equal(t, "id", result.ID)

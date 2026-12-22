@@ -10,7 +10,7 @@ import (
 	"github.com/samber/lo"
 )
 
-func (s *projectService) GetProjectDetails(ctx context.Context, req *models.GetProjectDetailsRequest) (*models.ProjectDetails, error) {
+func (s *service) GetProjectDetails(ctx context.Context, req *models.GetProjectDetailsRequest) (*models.ProjectDetails, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

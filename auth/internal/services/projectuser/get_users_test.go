@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -25,7 +25,7 @@ func TestUserService_GetUsers_Success(t *testing.T) {
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 
-	req := &models.GetUsersRequest{ProjectID: "project-1"}
+	req := &models.GetProjectUsersRequest{ProjectID: "project-1"}
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
 
@@ -54,7 +54,7 @@ func TestUserService_GetUsers_Success(t *testing.T) {
 	mockUserRepo.EXPECT().Count(ctx, req).Return(1, nil)
 	mockUserRepo.EXPECT().FindAll(ctx, req).Return(userRows, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	users, count, err := service.GetUsers(ctx, req)
 
 	assert.NoError(t, err)
@@ -80,7 +80,7 @@ func TestUserService_GetUsers_NoUsers(t *testing.T) {
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 
-	req := &models.GetUsersRequest{ProjectID: "project-1"}
+	req := &models.GetProjectUsersRequest{ProjectID: "project-1"}
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
 	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
 
@@ -88,7 +88,7 @@ func TestUserService_GetUsers_NoUsers(t *testing.T) {
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-1", account.ID).Return(project, nil)
 	mockUserRepo.EXPECT().Count(ctx, req).Return(0, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	users, count, err := service.GetUsers(ctx, req)
 
 	assert.NoError(t, err)

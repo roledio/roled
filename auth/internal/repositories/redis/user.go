@@ -116,12 +116,12 @@ func (r *userRepository) DeleteByProjectID(ctx context.Context, projectID string
 	return r.repo.DeleteByProjectID(ctx, projectID)
 }
 
-func (r *userRepository) Count(ctx context.Context, req *models.GetUsersRequest) (int, error) {
+func (r *userRepository) Count(ctx context.Context, req *models.GetProjectUsersRequest) (int, error) {
 	// Don't cache count queries
 	return r.repo.Count(ctx, req)
 }
 
-func (r *userRepository) FindAll(ctx context.Context, req *models.GetUsersRequest) ([]interfaces.UserAndRole, error) {
+func (r *userRepository) FindAll(ctx context.Context, req *models.GetProjectUsersRequest) ([]interfaces.UserAndRole, error) {
 	// Don't cache paginated lists
 	return r.repo.FindAll(ctx, req)
 }

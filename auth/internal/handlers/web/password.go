@@ -29,7 +29,7 @@ func (h *handler) renderForgotPassword(c fiber.Ctx) error {
 		log.WithContext(ctx).Errorw("Failed to bind and validate request", "error", err)
 		return views.RenderTemplate(c, "templates/forgot-password", templateData.WithError(err), h.defaultConfig)
 	}
-	res, err := h.userService.RenderForgotPassword(ctx, &req)
+	res, err := h.projectuserService.RenderForgotPassword(ctx, &req)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to render forgot password", "error", err)
 		return views.RenderTemplate(c, "templates/forgot-password", templateData.WithError(err), h.defaultConfig)
@@ -60,7 +60,7 @@ func (h *handler) submitForgotPassword(c fiber.Ctx) error {
 		flashutil.SetData(c, flash)
 		return c.Redirect().To(redirectPath)
 	}
-	err = h.userService.SubmitForgotPassword(ctx, &req)
+	err = h.projectuserService.SubmitForgotPassword(ctx, &req)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to submit forgot password", "error", err)
 		flash := new(models.SubmitForgotPasswordFlash)
@@ -96,7 +96,7 @@ func (h *handler) renderResetPassword(c fiber.Ctx) error {
 	if flash.ProjectID != "" {
 		req.ProjectID = &flash.ProjectID
 	}
-	result, err := h.userService.RenderResetPassword(ctx, &req)
+	result, err := h.projectuserService.RenderResetPassword(ctx, &req)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to render reset password page", "error", err)
 		return views.RenderTemplate(c, "templates/reset-password", templateData.WithError(err), h.defaultConfig)
@@ -123,7 +123,7 @@ func (h *handler) submitResetPassword(c fiber.Ctx) error {
 		flashutil.SetData(c, flash)
 		return c.Redirect().To(redirectPath)
 	}
-	res, err := h.userService.SubmitResetPassword(ctx, &req)
+	res, err := h.projectuserService.SubmitResetPassword(ctx, &req)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to submit reset password", "error", err)
 		flash := new(models.SubmitResetPasswordFlash)

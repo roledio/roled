@@ -12,7 +12,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *memberService) RenderActivateMember(ctx context.Context, req *models.RenderActivateMemberRequest) (*models.RenderActivateMemberResponse, error) {
+func (s *service) RenderActivateMember(ctx context.Context, req *models.RenderActivateMemberRequest) (*models.RenderActivateMemberResponse, error) {
 	if req.UserID != nil {
 		// If the user ID is provided, skip token validation
 		// This is used when user has successfully activated their account (token is already deleted from redis)
@@ -37,7 +37,7 @@ func (s *memberService) RenderActivateMember(ctx context.Context, req *models.Re
 	return res, nil
 }
 
-func (s *memberService) readTokenData(ctx context.Context, redisKey string) (*models.CreateMemberTokenData, error) {
+func (s *service) readTokenData(ctx context.Context, redisKey string) (*models.CreateMemberTokenData, error) {
 	tokenData := models.CreateMemberTokenData{}
 	found, err := s.redisService.GetData(ctx, redisKey, &tokenData)
 	if err != nil {
@@ -52,7 +52,7 @@ func (s *memberService) readTokenData(ctx context.Context, redisKey string) (*mo
 	return &tokenData, nil
 }
 
-func (s *memberService) prepareRenderActivateMember(ctx context.Context, userID string) (*models.RenderActivateMemberResponse, error) {
+func (s *service) prepareRenderActivateMember(ctx context.Context, userID string) (*models.RenderActivateMemberResponse, error) {
 	// Validate user
 	userRepo := s.registry.UserRepository()
 	user, err := userRepo.FindByID(ctx, userID)

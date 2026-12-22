@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -84,11 +84,11 @@ func TestUserService_UpdateUser_ChangeAvatar_Success(t *testing.T) {
 	mockUpload.EXPECT().Move(ctx, "tmp/new.png", "new.png").Return(nil)
 	mockUpload.EXPECT().Delete(ctx, "old.png").Return(nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, mockUpload, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, mockUpload, nil, nil)
 
 	avatarURL := "http://localhost/uploads/tmp/new.png"
 	isActive := true
-	req := &models.UpdateUserRequest{
+	req := &models.UpdateProjectUserRequest{
 		ProjectID:   "proj-1",
 		UserID:      "user-1",
 		DisplayName: "New Name",
@@ -134,9 +134,9 @@ func TestUserService_UpdateUser_EmailAlreadyUsed(t *testing.T) {
 	// Email uniqueness check returns existing user -> error
 	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, account.ID, "taken@example.com").Return(&entities.User{ID: "other"}, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	isActive := true
-	req := &models.UpdateUserRequest{
+	req := &models.UpdateProjectUserRequest{
 		ProjectID:   "proj-1",
 		UserID:      "user-1",
 		DisplayName: "Name",

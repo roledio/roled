@@ -11,7 +11,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *accessTokenService) RevokeCurrentToken(ctx context.Context, req *models.RevokeCurrentTokenRequest) error {
+func (s *service) RevokeCurrentToken(ctx context.Context, req *models.RevokeCurrentTokenRequest) error {
 	client, err := s.registry.ClientRepository().FindByID(ctx, req.ClientID)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to find client by ID", "error", err)

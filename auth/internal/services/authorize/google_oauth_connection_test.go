@@ -67,7 +67,7 @@ func TestGoogleOAuthConnectionConfiguration(t *testing.T) {
 				}
 			}
 			connections.EXPECT().FindByProjectIDAndProvider(ctx, "tenant", "google").Return(conn, lookupErr)
-			s := &authorizeService{registry: reg, defaultConfig: &configs.DefaultConfig{BaseURL: "https://auth.example", EncryptionMasterKey: "test-master-key-32-bytes-long!!"}}
+			s := &service{registry: reg, defaultConfig: &configs.DefaultConfig{BaseURL: "https://auth.example", EncryptionMasterKey: "test-master-key-32-bytes-long!!"}}
 			got, err := s.validateGoogleOAuthConnection(ctx, &entities.Project{ID: "tenant"})
 			if expected != nil {
 				require.ErrorIs(t, err, expected)

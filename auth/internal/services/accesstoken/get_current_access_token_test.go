@@ -82,7 +82,7 @@ func TestGetCurrentAccessToken_UserTokenWithRole(t *testing.T) {
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Execute
 	result, err := service.GetCurrentAccessToken(ctx)
@@ -155,7 +155,7 @@ func TestGetCurrentAccessToken_UserTokenWithoutRole(t *testing.T) {
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Execute
 	result, err := service.GetCurrentAccessToken(ctx)
@@ -234,7 +234,7 @@ func TestGetCurrentAccessToken_ClientToken(t *testing.T) {
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Execute
 	result, err := service.GetCurrentAccessToken(ctx)
@@ -263,7 +263,7 @@ func TestGetCurrentAccessToken_NoAccessTokenInContext(t *testing.T) {
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Execute
 	result, err := service.GetCurrentAccessToken(ctx)

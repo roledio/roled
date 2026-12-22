@@ -57,7 +57,7 @@ func TestProjectService_GetProjectSettings_Success(t *testing.T) {
 	mockProjectRepo.EXPECT().FindByID(ctx, projectID).Return(project, nil)
 	mockProjectSettingRepo.EXPECT().FindByProjectID(ctx, projectID).Return(setting, nil)
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 
 	req := &models.GetProjectSettingsRequest{
 		ProjectID: projectID,
@@ -115,7 +115,7 @@ func TestProjectService_GetProjectSettings_SingleflightDeduplication(t *testing.
 		return setting, nil
 	}).Once()
 
-	service := NewProjectService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
+	service := NewService(&configs.DefaultConfig{}, mockRegistry, nil, mockRedisService)
 
 	const numGoroutines = 10
 	results := make([]*models.ProjectSettings, numGoroutines)

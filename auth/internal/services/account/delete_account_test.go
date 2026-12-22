@@ -36,7 +36,7 @@ func TestAccountService_DeleteAccount_SystemAccount_SelfDeletion(t *testing.T) {
 	mockRegistry.EXPECT().AccountRepository().Return(mockAccountRepo)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -97,7 +97,7 @@ func TestAccountService_DeleteAccount_SystemAccount_OtherAccount_Success(t *test
 	mockRedis.EXPECT().DeleteManyWithContext(ctx, []string{rediskeys.AccountByID("other-account")}).Return(nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -135,7 +135,7 @@ func TestAccountService_DeleteAccount_SystemAccount_OtherAccount_SystemTarget(t 
 	mockAccountRepo.EXPECT().FindByID(ctx, "system-target").Return(systemTargetAccount, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -170,7 +170,7 @@ func TestAccountService_DeleteAccount_SystemAccount_OtherAccount_NotFound(t *tes
 	mockAccountRepo.EXPECT().FindByID(ctx, "other-account").Return(nil, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -248,7 +248,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_SelfDeletion_UserToken_Su
 	mockRedis.EXPECT().DeleteManyWithContext(ctx, []string{rediskeys.AccountByID("test-account")}).Return(nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -280,7 +280,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_OtherAccount(t *testing.T
 	mockRegistry.EXPECT().AccountRepository().Return(mockAccountRepo)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -319,7 +319,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_ClientToken(t *testing.T)
 	mockRegistry.EXPECT().AccountRepository().Return(mockAccountRepo)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -363,7 +363,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_UserNotFound(t *testing.T
 	mockUserRepo.EXPECT().FindByID(ctx, "user-id").Return(nil, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -413,7 +413,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_InvalidPassword(t *testin
 	mockUserRepo.EXPECT().FindByID(ctx, "user-id").Return(user, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request with wrong password
 	req := &models.DeleteAccountRequest{
@@ -468,7 +468,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_MemberNotFound(t *testing
 	mockMemberRepo.EXPECT().FindByAccountIDAndUserID(ctx, "test-account", "user-id").Return(nil, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -529,7 +529,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_NonAdminUser(t *testing.T
 	mockMemberRepo.EXPECT().FindByAccountIDAndUserID(ctx, "test-account", "user-id").Return(member, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -554,7 +554,7 @@ func TestAccountService_DeleteAccount_AccountNotInContext(t *testing.T) {
 	mockRedis := redismocks.NewMockService(t)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -587,7 +587,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_AccessTokenNotInContext(t
 	mockRegistry.EXPECT().AccountRepository().Return(mockAccountRepo)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -646,7 +646,7 @@ func TestAccountService_DeleteAccount_SystemAccount_DeleteError(t *testing.T) {
 	mockAccountRepo.EXPECT().DeleteByID(ctx, "other-account").Return(0, dbErr)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{
@@ -718,7 +718,7 @@ func TestAccountService_DeleteAccount_NonSystemAccount_DeleteAccessTokensError(t
 	mockAccessTokenRepo.EXPECT().DeleteByAccountID(ctx, "test-account").Return(0, dbErr)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.DeleteAccountRequest{

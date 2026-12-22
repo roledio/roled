@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -83,9 +83,9 @@ func TestUserService_CreateUser_SuccessWithEmailAndAvatar(t *testing.T) {
 	})
 	mockUpload.EXPECT().Move(ctx, "tmp/avatar.png", "avatar.png").Return(nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, mockUpload, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, mockUpload, nil, nil)
 	avatarURL := "http://localhost/uploads/tmp/avatar.png"
-	req := &models.CreateUserRequest{
+	req := &models.CreateProjectUserRequest{
 		ProjectID:   "project-1",
 		DisplayName: "Admin user",
 		Email:       "test@example.com",
@@ -132,8 +132,8 @@ func TestUserService_CreateUser_EmailAlreadyUsed(t *testing.T) {
 	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "account-1", "test@example.com").Return(&entities.User{ID: "existing-user"}, nil)
 	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "project-1", "existing-user").Return(&entities.UserProject{ID: "up-1"}, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
-	req := &models.CreateUserRequest{
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	req := &models.CreateProjectUserRequest{
 		ProjectID:   "project-1",
 		DisplayName: "Admin user",
 		Email:       "test@example.com",

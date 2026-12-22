@@ -16,23 +16,23 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-type AuthorizeService interface {
+type Service interface {
 	RenderAuthorize(ctx context.Context, req *models.RenderAuthorizeRequest) (*models.RenderAuthorizeResult, error)
 	SubmitAuthorize(ctx context.Context, req *models.SubmitAuthorizeRequest) (*models.SubmitAuthorizeResult, error)
 	InitiateGoogleOAuth(ctx context.Context, req *models.GoogleOAuthRequest) (string, error)
 	HandleGoogleOAuthCallback(ctx context.Context, req *models.GoogleOAuthCallbackRequest) (string, error)
 }
 
-type authorizeService struct {
+type service struct {
 	defaultConfig  *configs.DefaultConfig
 	registry       repositories.Registry
 	rediService    pkgredis.Service
 	emailPublisher queues.Publisher
 }
 
-func NewAuthorizeService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, redisService pkgredis.Service,
-	emailPublisher queues.Publisher) AuthorizeService {
-	return &authorizeService{
+func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, redisService pkgredis.Service,
+	emailPublisher queues.Publisher) Service {
+	return &service{
 		defaultConfig:  defaultConfig,
 		registry:       registry,
 		rediService:    redisService,
@@ -40,7 +40,7 @@ func NewAuthorizeService(defaultConfig *configs.DefaultConfig, registry reposito
 	}
 }
 
-func (s *authorizeService) buildAuthCode(ctx context.Context, user *entities.User, project *entities.Project, req *models.RenderAuthorizeRequest) (string, *entities.AuthCode) {
+func (s *service) buildAuthCode(ctx context.Context, user *entities.User, project *entities.Project, req *models.RenderAuthorizeRequest) (string, *entities.AuthCode) {
 	now := time.Now()
 	expiresAt, err := tparse.AddDuration(now, s.defaultConfig.JWT.AuthCodeExpiryDuration)
 	if err != nil {

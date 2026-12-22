@@ -12,7 +12,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/encryptionutil"
 )
 
-func (s *accessTokenService) handleClientCredentials(ctx context.Context, req *models.ExchangeTokenRequest, client *entities.Client,
+func (s *service) handleClientCredentials(ctx context.Context, req *models.ExchangeTokenRequest, client *entities.Client,
 	project *entities.Project) (*models.ExchangeTokenResponse, error) {
 	key, err := encryptionutil.DeriveKey([]byte(s.defaultConfig.EncryptionMasterKey), pkgconstants.KeyPurposeClientSecret)
 	if err != nil {

@@ -8,8 +8,8 @@ import (
 )
 
 type UserRepository interface {
-	Count(ctx context.Context, req *models.GetUsersRequest) (int, error)
-	FindAll(ctx context.Context, req *models.GetUsersRequest) ([]UserAndRole, error)
+	Count(ctx context.Context, req *models.GetProjectUsersRequest) (int, error)
+	FindAll(ctx context.Context, req *models.GetProjectUsersRequest) ([]UserAndRole, error)
 	FindByAccountIDAndEmail(ctx context.Context, accountID, email string) (*entities.User, error)
 	FindByProjectIDAndExternalUserID(ctx context.Context, projectID, externalUserID string) (*entities.User, error)
 	FindByProjectIDAndExternalUserIDJoinRole(ctx context.Context, projectID, externalUserID string) (*UserAndRole, error)

@@ -87,7 +87,7 @@ func TestAccessTokenService_ExchangeToken_RefreshToken_Success(t *testing.T) {
 	defaultConfig.JWT.ExpiryDuration = "1h"
 	defaultConfig.JWT.RefreshTokenExpiryDuration = "7d"
 	defaultConfig.BaseURL = "http://test.com"
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request
 	req := &models.ExchangeTokenRequest{
@@ -143,7 +143,7 @@ func TestAccessTokenService_ExchangeToken_RefreshToken_InvalidToken(t *testing.T
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request
 	req := &models.ExchangeTokenRequest{

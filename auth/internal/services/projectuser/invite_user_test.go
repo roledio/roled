@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -42,7 +42,7 @@ func TestUserService_InviteUser_SystemProjectNotSupported(t *testing.T) {
 
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-sys", account.ID).Return(systemProject, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.InviteUserRequest{
 		ProjectID: "project-sys",
 		Email:     "user@example.com",
@@ -125,7 +125,7 @@ func TestUserService_InviteUser_Success(t *testing.T) {
 
 	cfg := newDefaultConfig()
 	cfg.ActivateMemberExpiryDuration = "24h"
-	service := NewUserService(cfg, mockRegistry, nil, mockRedis, mockPublisher)
+	service := NewService(cfg, mockRegistry, nil, mockRedis, mockPublisher)
 
 	req := &models.InviteUserRequest{
 		ProjectID: "project-1",
@@ -169,7 +169,7 @@ func TestUserService_InviteUser_EmailAlreadyExists(t *testing.T) {
 	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, account.ID, "user@example.com").Return(&entities.User{ID: "existing-user"}, nil)
 	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "project-1", "existing-user").Return(&entities.UserProject{ID: "up-1"}, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.InviteUserRequest{
 		ProjectID: "project-1",
 		Email:     "user@example.com",
@@ -197,7 +197,7 @@ func TestUserService_InviteUser_DifferentAccount(t *testing.T) {
 	// Since project belongs to a different account, FindByIDAndAccountID returns nil (not found for this account)
 	mockProjectRepo.EXPECT().FindByIDAndAccountID(ctx, "project-of-other-account", account.ID).Return(nil, nil)
 
-	service := NewUserService(newDefaultConfig(), mockRegistry, nil, nil, nil)
+	service := NewService(newDefaultConfig(), mockRegistry, nil, nil, nil)
 	req := &models.InviteUserRequest{
 		ProjectID: "project-of-other-account",
 		Email:     "user@example.com",

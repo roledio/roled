@@ -10,7 +10,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *projectService) UpdateProjectSettings(ctx context.Context, req *models.UpdateProjectSettingsRequest) (*models.ProjectSettings, error) {
+func (s *service) UpdateProjectSettings(ctx context.Context, req *models.UpdateProjectSettingsRequest) (*models.ProjectSettings, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

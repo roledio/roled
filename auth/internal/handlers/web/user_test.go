@@ -23,10 +23,10 @@ func TestRenderActivateProjectUser_Success(t *testing.T) {
 	brandingService := brandingmocks.NewMockService(t)
 	brandingService.On("ResolveBranding", mock.Anything, mock.Anything).Return(&models.BrandingDetails{}, nil).Maybe()
 	h := &handler{
-		brandingService: brandingService,
-		app:             app,
-		defaultConfig:   &configs.DefaultConfig{},
-		userService:     mockService,
+		brandingService:    brandingService,
+		app:                app,
+		defaultConfig:      &configs.DefaultConfig{},
+		projectuserService: mockService,
 	}
 
 	// Register the route
@@ -64,10 +64,10 @@ func TestRenderActivateProjectUser_BindValidationError(t *testing.T) {
 	brandingService := brandingmocks.NewMockService(t)
 	brandingService.On("ResolveBranding", mock.Anything, mock.Anything).Return(&models.BrandingDetails{}, nil).Maybe()
 	h := &handler{
-		brandingService: brandingService,
-		app:             app,
-		defaultConfig:   &configs.DefaultConfig{},
-		userService:     mockService,
+		brandingService:    brandingService,
+		app:                app,
+		defaultConfig:      &configs.DefaultConfig{},
+		projectuserService: mockService,
 	}
 
 	// Register the route
@@ -91,10 +91,10 @@ func TestRenderActivateProjectUser_ServiceError(t *testing.T) {
 	brandingService := brandingmocks.NewMockService(t)
 	brandingService.On("ResolveBranding", mock.Anything, mock.Anything).Return(&models.BrandingDetails{}, nil).Maybe()
 	h := &handler{
-		brandingService: brandingService,
-		app:             app,
-		defaultConfig:   &configs.DefaultConfig{},
-		userService:     mockService,
+		brandingService:    brandingService,
+		app:                app,
+		defaultConfig:      &configs.DefaultConfig{},
+		projectuserService: mockService,
 	}
 
 	// Register the route
@@ -120,10 +120,10 @@ func TestRenderActivateProjectUser_WithFlashData(t *testing.T) {
 	brandingService := brandingmocks.NewMockService(t)
 	brandingService.On("ResolveBranding", mock.Anything, mock.Anything).Return(&models.BrandingDetails{}, nil).Maybe()
 	h := &handler{
-		brandingService: brandingService,
-		app:             app,
-		defaultConfig:   &configs.DefaultConfig{},
-		userService:     mockService,
+		brandingService:    brandingService,
+		app:                app,
+		defaultConfig:      &configs.DefaultConfig{},
+		projectuserService: mockService,
 	}
 
 	// Register the route with CSRF middleware
@@ -163,10 +163,10 @@ func TestSubmitActivateProjectUser_Success(t *testing.T) {
 	brandingService := brandingmocks.NewMockService(t)
 	brandingService.On("ResolveBranding", mock.Anything, mock.Anything).Return(&models.BrandingDetails{}, nil).Maybe()
 	h := &handler{
-		brandingService: brandingService,
-		app:             app,
-		defaultConfig:   &configs.DefaultConfig{},
-		userService:     mockService,
+		brandingService:    brandingService,
+		app:                app,
+		defaultConfig:      &configs.DefaultConfig{},
+		projectuserService: mockService,
 	}
 
 	// Register the route
@@ -203,10 +203,10 @@ func TestSubmitActivateProjectUser_BindValidationError(t *testing.T) {
 	brandingService := brandingmocks.NewMockService(t)
 	brandingService.On("ResolveBranding", mock.Anything, mock.Anything).Return(&models.BrandingDetails{}, nil).Maybe()
 	h := &handler{
-		brandingService: brandingService,
-		app:             app,
-		defaultConfig:   &configs.DefaultConfig{},
-		userService:     mockService,
+		brandingService:    brandingService,
+		app:                app,
+		defaultConfig:      &configs.DefaultConfig{},
+		projectuserService: mockService,
 	}
 
 	// Register the route
@@ -230,10 +230,10 @@ func TestSubmitActivateProjectUser_ServiceError(t *testing.T) {
 	brandingService := brandingmocks.NewMockService(t)
 	brandingService.On("ResolveBranding", mock.Anything, mock.Anything).Return(&models.BrandingDetails{}, nil).Maybe()
 	h := &handler{
-		brandingService: brandingService,
-		app:             app,
-		defaultConfig:   &configs.DefaultConfig{},
-		userService:     mockService,
+		brandingService:    brandingService,
+		app:                app,
+		defaultConfig:      &configs.DefaultConfig{},
+		projectuserService: mockService,
 	}
 
 	// Register the route

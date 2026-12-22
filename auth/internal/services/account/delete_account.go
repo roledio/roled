@@ -15,7 +15,7 @@ import (
 	"go.openly.dev/pointy"
 )
 
-func (s *accountService) DeleteAccount(ctx context.Context, req *models.DeleteAccountRequest) error {
+func (s *service) DeleteAccount(ctx context.Context, req *models.DeleteAccountRequest) error {
 	// Get current account from context, should not be nil here
 	account := contextutil.GetAccount(ctx)
 	if account == nil {
@@ -106,7 +106,7 @@ func (s *accountService) DeleteAccount(ctx context.Context, req *models.DeleteAc
 	return err
 }
 
-func (s *accountService) validateNonSystemAccountDeletion(ctx context.Context, account *entities.Account, req *models.DeleteAccountRequest) error {
+func (s *service) validateNonSystemAccountDeletion(ctx context.Context, account *entities.Account, req *models.DeleteAccountRequest) error {
 
 	// Non system account can only delete their own account
 	// When account IDs don't match, return not found to prevent information leakage

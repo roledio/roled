@@ -16,7 +16,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/idutil"
 )
 
-func (s *roleService) CreateRole(ctx context.Context, req *models.CreateRoleRequest) (*models.RoleDetailsAndPermissions, error) {
+func (s *service) CreateRole(ctx context.Context, req *models.CreateRoleRequest) (*models.RoleDetailsAndPermissions, error) {
 	account, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

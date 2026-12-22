@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"github.com/roledio/roled/auth/internal/configs"

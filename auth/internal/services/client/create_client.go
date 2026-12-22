@@ -17,7 +17,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/idutil"
 )
 
-func (s *clientService) CreateClient(ctx context.Context, req *models.CreateClientRequest) (*models.ClientDetailsAndPermissions, error) {
+func (s *service) CreateClient(ctx context.Context, req *models.CreateClientRequest) (*models.ClientDetailsAndPermissions, error) {
 	account, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err
@@ -131,7 +131,7 @@ func (s *clientService) CreateClient(ctx context.Context, req *models.CreateClie
 	return &res, nil
 }
 
-func (s *clientService) generateClientSecret(ctx context.Context) (string, error) {
+func (s *service) generateClientSecret(ctx context.Context) (string, error) {
 	purpose := constants.KeyPurposeClientSecret
 	derivedKey, err := encryptionutil.DeriveKey([]byte(s.defaultConfig.EncryptionMasterKey), purpose)
 	if err != nil {

@@ -21,7 +21,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/passwordutil"
 )
 
-func (s *authorizeService) SubmitAuthorize(ctx context.Context, req *models.SubmitAuthorizeRequest) (*models.SubmitAuthorizeResult, error) {
+func (s *service) SubmitAuthorize(ctx context.Context, req *models.SubmitAuthorizeRequest) (*models.SubmitAuthorizeResult, error) {
 	project, redirectURI, projectSetting, err := s.validateAuthorizeRequest(ctx, &req.RenderAuthorizeRequest)
 	if err != nil {
 		return nil, err
@@ -68,7 +68,7 @@ func (s *authorizeService) SubmitAuthorize(ctx context.Context, req *models.Subm
 	}, nil
 }
 
-func (s *authorizeService) validateSignin(ctx context.Context, project *entities.Project, req *models.SubmitAuthorizeRequest) (*entities.User, error) {
+func (s *service) validateSignin(ctx context.Context, project *entities.Project, req *models.SubmitAuthorizeRequest) (*entities.User, error) {
 	userRepo := s.registry.UserRepository()
 	email := strings.ToLower(req.Email) // Lowercase email before lookup
 	user, err := userRepo.FindByAccountIDAndEmail(ctx, project.AccountID, email)
@@ -105,7 +105,7 @@ func (s *authorizeService) validateSignin(ctx context.Context, project *entities
 	return user, nil
 }
 
-func (s *authorizeService) validateSignup(ctx context.Context, project *entities.Project, projectSetting *entities.ProjectSetting, req *models.SubmitAuthorizeRequest) error {
+func (s *service) validateSignup(ctx context.Context, project *entities.Project, projectSetting *entities.ProjectSetting, req *models.SubmitAuthorizeRequest) error {
 	if !projectSetting.IsSignupEnabled {
 		log.WithContext(ctx).Errorw("Signup not enabled for project", "project_id", project.ID)
 		return errors.ErrUnableToProcessSignup.WithDebugMessage("Signup not enabled for project")
@@ -138,7 +138,7 @@ func (s *authorizeService) validateSignup(ctx context.Context, project *entities
 // processSignup handles the user creation and role assignment during signup.
 // Signup at the system project (Roled Console) will create a new account for the user.
 // Signup at other projects will use the project's account for the user.
-func (s *authorizeService) processSignup(ctx context.Context,
+func (s *service) processSignup(ctx context.Context,
 	registry repositories.Registry,
 	project *entities.Project,
 	projectSetting *entities.ProjectSetting,
@@ -256,7 +256,7 @@ func (s *authorizeService) processSignup(ctx context.Context,
 	return user, nil
 }
 
-func (s *authorizeService) publishVerificationEmail(ctx context.Context, loginURL *string, user *entities.User, project *entities.Project) error {
+func (s *service) publishVerificationEmail(ctx context.Context, loginURL *string, user *entities.User, project *entities.Project) error {
 	payload := payloads.EmailPayload{
 		Type:            constants.EmailPayloadTypeVerifyEmail,
 		To:              *user.Email,

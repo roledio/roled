@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -80,7 +80,7 @@ func TestRenderResetPasswordValidatesAccountUserProject(t *testing.T) {
 				}
 				projects.On("FindByID", ctx, "project").Return(p, e).Once()
 			}
-			result, err := (&userService{registry: reg, redisService: cache}).RenderResetPassword(ctx, req)
+			result, err := (&service{registry: reg, redisService: cache}).RenderResetPassword(ctx, req)
 			if stage == "success" || stage == "flash project" {
 				require.NoError(t, err)
 				require.Equal(t, "project", result.Project.ID)

@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -16,7 +16,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/passwordutil"
 )
 
-func (s *userService) UpdateCurrentUser(ctx context.Context, req *models.UpdateCurrentUserRequest) (*models.UserDetails, error) {
+func (s *service) UpdateCurrentUser(ctx context.Context, req *models.UpdateCurrentUserRequest) (*models.ProjectUserDetails, error) {
 	accessToken := contextutil.GetAccessToken(ctx)
 	if accessToken == nil {
 		return nil, errors.ErrCtxAccessTokenNotFound
@@ -147,7 +147,7 @@ func (s *userService) UpdateCurrentUser(ctx context.Context, req *models.UpdateC
 	// Invalidate cache after successful update
 	shared.InvalidateUserCache(ctx, s.redisService, user, &oldCacheKeyParts)
 
-	res := models.UserDetails{
+	res := models.ProjectUserDetails{
 		ID:              user.ID,
 		CreatedAt:       user.CreatedAt,
 		UpdatedAt:       time.Now().UTC(),

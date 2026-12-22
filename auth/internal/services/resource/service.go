@@ -8,7 +8,7 @@ import (
 	pkgredis "github.com/roledio/roled/auth/pkg/redis"
 )
 
-type ResourceService interface {
+type Service interface {
 	GetResources(ctx context.Context, req *models.GetResourcesRequest) ([]models.ResourceDetails, int, error)
 	GetResourceDetails(ctx context.Context, req *models.GetResourceDetailsRequest) (*models.ResourceDetails, error)
 	CreateResource(ctx context.Context, req *models.CreateResourceRequest) (*models.ResourceDetails, error)
@@ -16,13 +16,13 @@ type ResourceService interface {
 	DeleteResource(ctx context.Context, req *models.DeleteResourceRequest) error
 }
 
-type resourceService struct {
+type service struct {
 	registry     repositories.Registry
 	redisService pkgredis.Service
 }
 
-func NewResourceService(registry repositories.Registry, redisService pkgredis.Service) ResourceService {
-	return &resourceService{
+func NewService(registry repositories.Registry, redisService pkgredis.Service) Service {
+	return &service{
 		registry:     registry,
 		redisService: redisService,
 	}

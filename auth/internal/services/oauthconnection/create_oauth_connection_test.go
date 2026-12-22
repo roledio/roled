@@ -56,7 +56,7 @@ func TestCreateOAuthConnection_Success(t *testing.T) {
 		}).
 		Return(nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-123",
@@ -96,7 +96,7 @@ func TestCreateOAuthConnection_ProjectNotFound(t *testing.T) {
 
 	mockProjectRepo.EXPECT().FindByID(ctx, "proj-123").Return(nil, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-123",
@@ -148,7 +148,7 @@ func TestCreateOAuthConnection_ConnectionAlreadyExists(t *testing.T) {
 		FindByProjectIDAndProvider(ctx, "proj-123", "google").
 		Return(existingConnection, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-123",
@@ -200,7 +200,7 @@ func TestCreateOAuthConnection_SystemProject(t *testing.T) {
 		}).
 		Return(nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-123",
@@ -253,7 +253,7 @@ func TestCreateOAuthConnection_EncryptionError(t *testing.T) {
 
 	// Invalid encryption master key will cause encryption to fail - but we still need a valid key format
 	// The service will try to encrypt, and if that succeeds, it will hit the Tx
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "valid-test-key-32-bytes-long!!!"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "valid-test-key-32-bytes-long!!!"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-123",
@@ -301,7 +301,7 @@ func TestCreateOAuthConnection_DBError(t *testing.T) {
 	// Create fails
 	mockOAuthConnectionRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.OAuthConnection")).Return(assert.AnError)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-123",
@@ -362,7 +362,7 @@ func TestCreateOAuthConnection_SystemProject_CustomCredentials_Success(t *testin
 		}).
 		Return(nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-system",
@@ -407,7 +407,7 @@ func TestCreateOAuthConnection_SystemProject_DefaultCredentials_Rejected(t *test
 	}
 	mockProjectRepo.EXPECT().FindByID(ctx, "proj-system").Return(project, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-system",
@@ -457,7 +457,7 @@ func TestCreateOAuthConnection_DefaultCredentials_SystemConnectionNotFound(t *te
 	// System project has no connection for this provider
 	mockOAuthConnectionRepo.EXPECT().FindByProjectIDAndProvider(ctx, "proj-system", "google").Return(nil, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.CreateOAuthConnectionRequest{
 		ProjectID:      "proj-123",
@@ -531,7 +531,7 @@ func TestCreateOAuthConnection_DefaultCredentials_SystemConnectionEnabledStates_
 				}).
 				Return(nil)
 
-			service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+			service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 			req := &models.CreateOAuthConnectionRequest{
 				ProjectID:      "proj-123",
@@ -593,7 +593,7 @@ func TestValidateSystemOAuthConnectionConfigured_Errors(t *testing.T) {
 				mockOAuthConnectionRepo.EXPECT().FindByProjectIDAndProvider(ctx, testCase.systemProject.ID, "google").Return(nil, testCase.findConnectionErr)
 			}
 
-			service := &oAuthConnectionService{registry: mockRegistry}
+			service := &service{registry: mockRegistry}
 			err := service.validateSystemOAuthConnectionConfigured(ctx, "project", "google")
 			assert.Error(t, err)
 			var customErr pkgerrors.CustomError

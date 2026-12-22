@@ -26,7 +26,7 @@ import (
 
 // CreateMember creates a new member for Roled Console (system project). Every member
 // created will be a user under the system project associated with the target account.
-func (s *memberService) CreateMember(ctx context.Context, req *models.CreateMemberRequest) (*models.CreateMemberResponse, error) {
+func (s *service) CreateMember(ctx context.Context, req *models.CreateMemberRequest) (*models.CreateMemberResponse, error) {
 
 	// Validate that the access token belongs to the system project
 	_, systemProject, err := s.validateMustSystemProject(ctx)
@@ -248,7 +248,7 @@ func (s *memberService) CreateMember(ctx context.Context, req *models.CreateMemb
 	return result, err
 }
 
-func (s *memberService) publishMemberActivationEmail(ctx context.Context, token string, user *entities.User, project *entities.Project, account *entities.Account) error {
+func (s *service) publishMemberActivationEmail(ctx context.Context, token string, user *entities.User, project *entities.Project, account *entities.Account) error {
 	payload := payloads.EmailPayload{
 		Type:            constants.EmailPayloadTypeActivateMember,
 		To:              *user.Email,

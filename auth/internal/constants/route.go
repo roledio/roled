@@ -71,4 +71,10 @@ const (
 
 	RouteResendVerificationEmail = "resend_verification_email"
 	RouteRequestPasswordReset    = "request_password_reset"
+
+	RouteGetUsers       = "get_users"
+	RouteGetUserDetails = "get_user_details"
+	RouteCreateUsers    = "create_users"
+	RouteUpdateUsers    = "update_users"
+	RouteDeleteUsers    = "delete_users"
 )

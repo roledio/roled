@@ -10,7 +10,7 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 )
 
-func (s *memberService) GetMembers(ctx context.Context, req *models.GetMembersRequest) ([]models.GetMembersResponse, int, error) {
+func (s *service) GetMembers(ctx context.Context, req *models.GetMembersRequest) ([]models.GetMembersResponse, int, error) {
 
 	// Validate that the access token belongs to the system project
 	_, _, err := s.validateMustSystemProject(ctx)

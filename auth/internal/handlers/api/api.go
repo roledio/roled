@@ -14,6 +14,7 @@ import (
 	"github.com/roledio/roled/auth/internal/services/oauthconnection"
 	"github.com/roledio/roled/auth/internal/services/permission"
 	"github.com/roledio/roled/auth/internal/services/project"
+	"github.com/roledio/roled/auth/internal/services/projectuser"
 	"github.com/roledio/roled/auth/internal/services/resource"
 	"github.com/roledio/roled/auth/internal/services/role"
 	"github.com/roledio/roled/auth/internal/services/upload"
@@ -24,18 +25,19 @@ import (
 type Dependencies struct {
 	Registry               repositories.Registry
 	Redis                  redis.Service
-	ProjectService         project.ProjectService
-	OAuthConnectionService oauthconnection.OAuthConnectionService
-	TokenService           accesstoken.AccessTokenService
-	AccountService         account.AccountService
-	MemberService          member.MemberService
-	UploadService          upload.UploadService
-	ClientService          client.ClientService
-	ResourceService        resource.ResourceService
-	RoleService            role.RoleService
-	UserService            user.UserService
-	PermissionService      permission.PermissionService
+	ProjectService         project.Service
+	OAuthConnectionService oauthconnection.Service
+	TokenService           accesstoken.Service
+	AccountService         account.Service
+	MemberService          member.Service
+	UploadService          upload.Service
+	ClientService          client.Service
+	ResourceService        resource.Service
+	RoleService            role.Service
+	ProjectUserService     projectuser.Service
+	PermissionService      permission.Service
 	BrandingService        branding.Service
+	UserService            user.Service
 }
 
 type handler struct {
@@ -43,18 +45,19 @@ type handler struct {
 	defaultConfig          *configs.DefaultConfig
 	repo                   repositories.Registry
 	redisService           redis.Service
-	projectService         project.ProjectService
-	oAuthConnectionService oauthconnection.OAuthConnectionService
-	tokenService           accesstoken.AccessTokenService
-	accountService         account.AccountService
-	memberService          member.MemberService
-	uploadService          upload.UploadService
-	clientService          client.ClientService
-	resourceService        resource.ResourceService
-	roleService            role.RoleService
-	userService            user.UserService
-	permissionService      permission.PermissionService
+	projectService         project.Service
+	oAuthConnectionService oauthconnection.Service
+	tokenService           accesstoken.Service
+	accountService         account.Service
+	memberService          member.Service
+	uploadService          upload.Service
+	clientService          client.Service
+	resourceService        resource.Service
+	roleService            role.Service
+	projectuserService     projectuser.Service
+	permissionService      permission.Service
 	brandingService        branding.Service
+	userService            user.Service
 }
 
 func NewHandler(app *fiber.App, defaultConfig *configs.DefaultConfig, deps *Dependencies) *handler {
@@ -72,9 +75,10 @@ func NewHandler(app *fiber.App, defaultConfig *configs.DefaultConfig, deps *Depe
 		clientService:          deps.ClientService,
 		resourceService:        deps.ResourceService,
 		roleService:            deps.RoleService,
-		userService:            deps.UserService,
+		projectuserService:     deps.ProjectUserService,
 		permissionService:      deps.PermissionService,
 		brandingService:        deps.BrandingService,
+		userService:            deps.UserService,
 	}
 }
 
@@ -154,6 +158,12 @@ func (h *handler) SetupRoutes() {
 	h.protectedPost("/api/v1/projects/:project_id/users/:user_id/verification-email", constants.RouteResendVerificationEmail, h.resendVerificationEmail)
 	h.protectedPost("/api/v1/projects/:project_id/users/:user_id/password-reset", constants.RouteRequestPasswordReset, h.requestPasswordReset)
 	h.protectedPost("/api/v1/projects/:project_id/users/invitation", constants.RouteInviteProjectUser, h.inviteProjectUser)
+
+	h.protectedGet("/api/v1/users", constants.RouteGetUsers, h.getUsers)
+	h.protectedGet("/api/v1/users/:user_id", constants.RouteGetUserDetails, h.getUserDetails)
+	h.protectedPost("/api/v1/users", constants.RouteCreateUsers, h.createUser)
+	h.protectedPut("/api/v1/users/:user_id", constants.RouteUpdateUsers, h.updateUser)
+	h.protectedDelete("/api/v1/users/:user_id", constants.RouteDeleteUsers, h.deleteUser)
 }
 
 // publicGet registers an unauthenticated GET route with New Relic instrumentation.

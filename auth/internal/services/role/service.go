@@ -8,7 +8,7 @@ import (
 	pkgredis "github.com/roledio/roled/auth/pkg/redis"
 )
 
-type RoleService interface {
+type Service interface {
 	GetRoles(ctx context.Context, req *models.GetProjectRolesRequest) ([]models.RoleDetails, int, error)
 	GetRoleDetails(ctx context.Context, req *models.GetRoleDetailsRequest) (*models.RoleDetails, error)
 	CreateRole(ctx context.Context, req *models.CreateRoleRequest) (*models.RoleDetailsAndPermissions, error)
@@ -16,13 +16,13 @@ type RoleService interface {
 	DeleteRole(ctx context.Context, req *models.DeleteRoleRequest) error
 }
 
-type roleService struct {
+type service struct {
 	registry     repositories.Registry
 	redisService pkgredis.Service
 }
 
-func NewRoleService(registry repositories.Registry, redisService pkgredis.Service) RoleService {
-	return &roleService{
+func NewService(registry repositories.Registry, redisService pkgredis.Service) Service {
+	return &service{
 		registry:     registry,
 		redisService: redisService,
 	}

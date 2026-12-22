@@ -23,6 +23,7 @@ import (
 	"github.com/roledio/roled/auth/internal/services/oauthconnection"
 	"github.com/roledio/roled/auth/internal/services/permission"
 	"github.com/roledio/roled/auth/internal/services/project"
+	"github.com/roledio/roled/auth/internal/services/projectuser"
 	"github.com/roledio/roled/auth/internal/services/resource"
 	"github.com/roledio/roled/auth/internal/services/role"
 	"github.com/roledio/roled/auth/internal/services/upload"
@@ -46,37 +47,39 @@ type QueueHandlers struct {
 }
 
 type Services struct {
-	AuthorizeService       authorize.AuthorizeService
-	ProjectService         project.ProjectService
-	OAuthConnectionService oauthconnection.OAuthConnectionService
-	TokenService           accesstoken.AccessTokenService
-	AccountService         account.AccountService
-	UserService            user.UserService
-	MemberService          member.MemberService
-	UploadService          upload.UploadService
-	ClientService          client.ClientService
-	ResourceService        resource.ResourceService
-	RoleService            role.RoleService
-	PermissionService      permission.PermissionService
+	AuthorizeService       authorize.Service
+	ProjectService         project.Service
+	OAuthConnectionService oauthconnection.Service
+	TokenService           accesstoken.Service
+	AccountService         account.Service
+	ProjectUserService     projectuser.Service
+	MemberService          member.Service
+	UploadService          upload.Service
+	ClientService          client.Service
+	ResourceService        resource.Service
+	RoleService            role.Service
+	PermissionService      permission.Service
 	BrandingService        branding.Service
+	UserService            user.Service
 }
 
 func setupServices(config *configs.DefaultConfig, registry repositories.Registry, publishers QueuePublishers, redis redis.Service) *Services {
-	uploadService := upload.NewUploadService(config)
+	uploadService := upload.NewService(config)
 	return &Services{
-		AuthorizeService:       authorize.NewAuthorizeService(config, registry, redis, publishers.EmailPublisher),
-		ProjectService:         project.NewProjectService(config, registry, uploadService, redis),
-		OAuthConnectionService: oauthconnection.NewOAuthConnectionService(config, registry, redis),
-		TokenService:           accesstoken.NewAccessTokenService(config, registry, redis),
-		AccountService:         account.NewAccountService(registry, redis),
-		UserService:            user.NewUserService(config, registry, uploadService, redis, publishers.EmailPublisher),
-		MemberService:          member.NewMemberService(config, registry, publishers.EmailPublisher, redis),
+		AuthorizeService:       authorize.NewService(config, registry, redis, publishers.EmailPublisher),
+		ProjectService:         project.NewService(config, registry, uploadService, redis),
+		OAuthConnectionService: oauthconnection.NewService(config, registry, redis),
+		TokenService:           accesstoken.NewService(config, registry, redis),
+		AccountService:         account.NewService(registry, redis),
+		ProjectUserService:     projectuser.NewService(config, registry, uploadService, redis, publishers.EmailPublisher),
+		MemberService:          member.NewService(config, registry, publishers.EmailPublisher, redis),
 		UploadService:          uploadService,
-		ClientService:          client.NewClientService(config, registry, redis),
-		ResourceService:        resource.NewResourceService(registry, redis),
-		RoleService:            role.NewRoleService(registry, redis),
-		PermissionService:      permission.NewPermissionService(config, registry),
+		ClientService:          client.NewService(config, registry, redis),
+		ResourceService:        resource.NewService(registry, redis),
+		RoleService:            role.NewService(registry, redis),
+		PermissionService:      permission.NewService(config, registry),
 		BrandingService:        branding.NewService(config, registry, uploadService),
+		UserService:            user.NewService(config, registry),
 	}
 }
 

@@ -19,7 +19,7 @@ func (h *handler) renderVerifyEmail(c fiber.Ctx) error {
 		log.WithContext(ctx).Errorw("Failed to bind and validate request", "error", err)
 		return views.RenderTemplate(c, "templates/verify-email", templateData.WithError(err), h.defaultConfig)
 	}
-	res, err := h.userService.RenderVerifyEmail(ctx, &req)
+	res, err := h.projectuserService.RenderVerifyEmail(ctx, &req)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to render verify email", "error", err)
 		return views.RenderTemplate(c, "templates/verify-email", templateData.WithError(err), h.defaultConfig)

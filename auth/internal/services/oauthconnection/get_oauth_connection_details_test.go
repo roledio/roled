@@ -62,7 +62,7 @@ func TestGetOAuthConnection_Success(t *testing.T) {
 	}
 	mockOAuthConnectionRepo.EXPECT().FindByProjectIDAndProvider(ctx, "proj-123", "google").Return(existingConnection, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: encryptionKey}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: encryptionKey}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionRequest{
 		ProjectID: "proj-123",
@@ -101,7 +101,7 @@ func TestGetOAuthConnection_ProjectNotFound(t *testing.T) {
 
 	mockProjectRepo.EXPECT().FindByID(ctx, "proj-123").Return(nil, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionRequest{
 		ProjectID: "proj-123",
@@ -140,7 +140,7 @@ func TestGetOAuthConnection_ConnectionNotFound(t *testing.T) {
 
 	mockOAuthConnectionRepo.EXPECT().FindByProjectIDAndProvider(ctx, "proj-123", "google").Return(nil, nil)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionRequest{
 		ProjectID: "proj-123",
@@ -179,7 +179,7 @@ func TestGetOAuthConnection_DBError(t *testing.T) {
 
 	mockOAuthConnectionRepo.EXPECT().FindByProjectIDAndProvider(ctx, "proj-123", "google").Return(nil, assert.AnError)
 
-	service := NewOAuthConnectionService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
+	service := NewService(&configs.DefaultConfig{EncryptionMasterKey: "test-key"}, mockRegistry, mockRedisService)
 
 	req := &models.GetOAuthConnectionRequest{
 		ProjectID: "proj-123",

@@ -8,17 +8,17 @@ import (
 	"github.com/roledio/roled/auth/internal/repositories"
 )
 
-type PermissionService interface {
+type Service interface {
 	GetPermissions(ctx context.Context, req *models.GetPermissionsRequest) ([]models.PermissionDetails, int, error)
 }
 
-type permissionService struct {
+type service struct {
 	defaultConfig *configs.DefaultConfig
 	registry      repositories.Registry
 }
 
-func NewPermissionService(defaultConfig *configs.DefaultConfig, registry repositories.Registry) PermissionService {
-	return &permissionService{
+func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry) Service {
+	return &service{
 		defaultConfig: defaultConfig,
 		registry:      registry,
 	}

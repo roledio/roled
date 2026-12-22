@@ -59,7 +59,7 @@ func TestAccountService_GetAccounts_Success_SystemAccount(t *testing.T) {
 	mockAccountRepo.EXPECT().FindAll(ctx, mock.AnythingOfType("*models.GetAccountsRequest"), mock.AnythingOfType("*string")).Return(accounts, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountsRequest{}
@@ -108,7 +108,7 @@ func TestAccountService_GetAccounts_Success_NonSystemAccount(t *testing.T) {
 	mockAccountRepo.EXPECT().FindAll(ctx, mock.AnythingOfType("*models.GetAccountsRequest"), pointy.String("test-account")).Return(accounts, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountsRequest{}
@@ -132,7 +132,7 @@ func TestAccountService_GetAccounts_AccountNotInContext(t *testing.T) {
 	mockRedis := redismocks.NewMockService(t)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountsRequest{}
@@ -168,7 +168,7 @@ func TestAccountService_GetAccounts_CountError(t *testing.T) {
 	mockAccountRepo.EXPECT().Count(ctx, mock.AnythingOfType("*models.GetAccountsRequest"), mock.AnythingOfType("*string")).Return(0, dbErr)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountsRequest{}
@@ -203,7 +203,7 @@ func TestAccountService_GetAccounts_CountZero(t *testing.T) {
 	mockAccountRepo.EXPECT().Count(ctx, mock.AnythingOfType("*models.GetAccountsRequest"), mock.AnythingOfType("*string")).Return(0, nil)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountsRequest{}
@@ -241,7 +241,7 @@ func TestAccountService_GetAccounts_FindAllError(t *testing.T) {
 	mockAccountRepo.EXPECT().FindAll(ctx, mock.AnythingOfType("*models.GetAccountsRequest"), mock.AnythingOfType("*string")).Return(nil, dbErr)
 
 	// Create service
-	service := NewAccountService(mockRegistry, mockRedis)
+	service := NewService(mockRegistry, mockRedis)
 
 	// Test request
 	req := &models.GetAccountsRequest{}

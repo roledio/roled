@@ -20,11 +20,11 @@ type Service interface {
 type service struct {
 	defaultConfig *configs.DefaultConfig
 	registry      repositories.Registry
-	uploadService upload.UploadService
+	uploadService upload.Service
 	uploadBaseURL string
 }
 
-func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, uploadService upload.UploadService) Service {
+func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, uploadService upload.Service) Service {
 	var uploadBaseURL string
 	switch defaultConfig.Upload.Driver {
 	case constants.UploadDriverLocal:

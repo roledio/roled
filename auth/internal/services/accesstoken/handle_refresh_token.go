@@ -15,7 +15,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *accessTokenService) handleRefreshToken(ctx context.Context, req *models.ExchangeTokenRequest, client *entities.Client,
+func (s *service) handleRefreshToken(ctx context.Context, req *models.ExchangeTokenRequest, client *entities.Client,
 	project *entities.Project) (*models.ExchangeTokenResponse, error) {
 	refreshTokenRepo := s.registry.RefreshTokenRepository()
 	refreshTokenHash := xhashes.SHA256(req.RefreshToken)

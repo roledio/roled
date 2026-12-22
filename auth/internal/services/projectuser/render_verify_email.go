@@ -1,4 +1,4 @@
-package user
+package projectuser
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 	"github.com/shomali11/util/xhashes"
 )
 
-func (s *userService) RenderVerifyEmail(ctx context.Context, req *models.VerifyEmailRequest) (*models.VerifyEmailResult, error) {
+func (s *service) RenderVerifyEmail(ctx context.Context, req *models.VerifyEmailRequest) (*models.VerifyEmailResult, error) {
 	tokenHash := xhashes.SHA256(req.Token)
 	redisKey := fmt.Sprintf("%s:%s", rediskeys.EmailVerifyPrefix, tokenHash)
 	tokenData := models.EmailVerifyTokenData{}

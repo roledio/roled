@@ -21,7 +21,7 @@ func NewUserRepository(qx repositories.QueryExecutor) interfaces.UserRepository 
 	return &userRepository{qx: qx}
 }
 
-func (r *userRepository) Count(ctx context.Context, req *models.GetUsersRequest) (int, error) {
+func (r *userRepository) Count(ctx context.Context, req *models.GetProjectUsersRequest) (int, error) {
 	sb := sq.Select("COUNT(*)").
 		From("users u").
 		LeftJoin("user_projects up ON up.user_id = u.id AND up.project_id = ?", req.ProjectID).
@@ -41,7 +41,7 @@ func (r *userRepository) Count(ctx context.Context, req *models.GetUsersRequest)
 	return count, nil
 }
 
-func (r *userRepository) FindAll(ctx context.Context, req *models.GetUsersRequest) ([]interfaces.UserAndRole, error) {
+func (r *userRepository) FindAll(ctx context.Context, req *models.GetProjectUsersRequest) ([]interfaces.UserAndRole, error) {
 	sb := sq.Select(userAndRoleColumns...).
 		From("users u").
 		Join("user_projects up ON up.user_id = u.id AND up.project_id = ?", req.ProjectID).
@@ -99,7 +99,7 @@ var userAndRoleColumns = []string{
 	"COALESCE(r.id, '') as role_id", "COALESCE(r.name, '') as role_name",
 }
 
-func (r *userRepository) buildUserQuery(sb sq.SelectBuilder, req *models.GetUsersRequest) sq.SelectBuilder {
+func (r *userRepository) buildUserQuery(sb sq.SelectBuilder, req *models.GetProjectUsersRequest) sq.SelectBuilder {
 	sb = sb.Where(sq.Eq{"u.deleted_at": nil, "up.project_id": req.ProjectID})
 	search := strings.TrimSpace(req.Search)
 	if search != "" {
@@ -292,7 +292,7 @@ func (r *userRepository) DeleteByProjectID(ctx context.Context, projectID string
 	return repositories.Exec(ctx, r.qx, `DELETE FROM user_projects WHERE project_id = ?`, projectID)
 }
 
-func (r *userRepository) FindAccountUsers(ctx context.Context, accountID string, req *models.GetAccountUsersRequest) ([]models.AccountUserDetails, int, error) {
+func (r *userRepository) FindAccountUsers(ctx context.Context, accountID string, req *models.GetUsersRequest) ([]models.UserDetails, int, error) {
 	where := `u.account_id = ? AND u.deleted_at IS NULL`
 	args := []any{accountID}
 	if req.ProjectID != "" {
@@ -330,14 +330,14 @@ func (r *userRepository) FindAccountUsers(ctx context.Context, accountID string,
 		direction = "ASC"
 	}
 	queryArgs := append(append([]any{}, args...), req.Limit(), req.Offset())
-	var users []models.UserDetails
+	var users []models.ProjectUserDetails
 	q := `SELECT u.id,u.created_at,u.updated_at,u.email,u.display_name,u.avatar_url,u.email_verified_at IS NOT NULL AS is_email_verified, COALESCE(MAX(up.is_active),0) AS is_active FROM users u LEFT JOIN user_projects up ON up.user_id=u.id WHERE ` + where + ` GROUP BY u.id ORDER BY ` + column + ` ` + direction + ` LIMIT ? OFFSET ?`
 	if err := r.qx.SelectContext(ctx, &users, q, queryArgs...); err != nil {
 		return nil, 0, err
 	}
-	result := make([]models.AccountUserDetails, 0, len(users))
+	result := make([]models.UserDetails, 0, len(users))
 	for _, user := range users {
-		detail := models.AccountUserDetails{UserDetails: user}
+		detail := models.UserDetails{ProjectUserDetails: user}
 		projects, err := r.findAccountUserProjects(ctx, user.ID, accountID)
 		if err != nil {
 			return nil, 0, err
@@ -348,8 +348,8 @@ func (r *userRepository) FindAccountUsers(ctx context.Context, accountID string,
 	return result, total, nil
 }
 
-func (r *userRepository) FindAccountUser(ctx context.Context, accountID, userID string) (*models.AccountUserDetails, error) {
-	var user models.UserDetails
+func (r *userRepository) FindAccountUser(ctx context.Context, accountID, userID string) (*models.UserDetails, error) {
+	var user models.ProjectUserDetails
 	q := `SELECT u.id,u.created_at,u.updated_at,u.email,u.display_name,u.avatar_url,u.email_verified_at IS NOT NULL AS is_email_verified, COALESCE(MAX(up.is_active),0) AS is_active FROM users u LEFT JOIN user_projects up ON up.user_id=u.id WHERE u.id=? AND u.account_id=? AND u.deleted_at IS NULL GROUP BY u.id`
 	if err := r.qx.GetContext(ctx, &user, q, userID, accountID); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -361,7 +361,7 @@ func (r *userRepository) FindAccountUser(ctx context.Context, accountID, userID 
 	if err != nil {
 		return nil, err
 	}
-	return &models.AccountUserDetails{UserDetails: user, Projects: projects}, nil
+	return &models.UserDetails{ProjectUserDetails: user, Projects: projects}, nil
 }
 
 func (r *userRepository) findAccountUserProjects(ctx context.Context, userID, accountID string) ([]models.AccountUserProject, error) {

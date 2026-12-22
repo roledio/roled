@@ -63,7 +63,7 @@ func TestAccessTokenService_ExchangeToken_ClientCredentials_Success(t *testing.T
 	defaultConfig.JWT.SigningKey = "test-signing-key"
 	defaultConfig.JWT.ExpiryDuration = "1h"
 	defaultConfig.BaseURL = "http://test.com"
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request
 	req := &models.ExchangeTokenRequest{
@@ -98,7 +98,7 @@ func TestAccessTokenService_ExchangeToken_ClientCredentials_InvalidClient(t *tes
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request
 	req := &models.ExchangeTokenRequest{
@@ -135,7 +135,7 @@ func TestAccessTokenService_ExchangeToken_ClientCredentials_InactiveClient(t *te
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request
 	req := &models.ExchangeTokenRequest{
@@ -184,7 +184,7 @@ func TestAccessTokenService_ExchangeToken_ClientCredentials_InvalidSecret(t *tes
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.EncryptionMasterKey = "test-master-key"
-	service := NewAccessTokenService(&defaultConfig, mockRegistry, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil)
 
 	// Test request with wrong secret
 	req := &models.ExchangeTokenRequest{

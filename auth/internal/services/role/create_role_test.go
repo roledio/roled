@@ -3,6 +3,8 @@ package role
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	domainerrors "github.com/roledio/roled/auth/internal/errors"
@@ -14,7 +16,6 @@ import (
 	pkgerrors "github.com/roledio/roled/auth/pkg/errors"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestCreateRolePermissionsAndTransaction(t *testing.T) {
@@ -90,7 +91,7 @@ func TestCreateRolePermissionsAndTransaction(t *testing.T) {
 					return nil
 				}).Once()
 			}
-			result, err := NewRoleService(reg, nil).CreateRole(ctx, &models.CreateRoleRequest{ProjectID: "project", Code: "EDITOR", Name: "Editor", Description: "Can edit documents", PermissionIDs: ids})
+			result, err := NewService(reg, nil).CreateRole(ctx, &models.CreateRoleRequest{ProjectID: "project", Code: "EDITOR", Name: "Editor", Description: "Can edit documents", PermissionIDs: ids})
 			if stage == "success" || stage == "empty permissions" || stage == "same code" {
 				require.NoError(t, err)
 				require.Equal(t, saved.ID, result.ID)
@@ -133,7 +134,7 @@ func TestCreateRoleProjectGuards(t *testing.T) {
 				}
 				p.On("FindByIDAndAccountID", ctx, "project", "account").Return(project, e).Once()
 			}
-			result, err := NewRoleService(reg, nil).CreateRole(ctx, &models.CreateRoleRequest{ProjectID: "project"})
+			result, err := NewService(reg, nil).CreateRole(ctx, &models.CreateRoleRequest{ProjectID: "project"})
 			require.ErrorIs(t, err, expected)
 			require.Nil(t, result)
 		})

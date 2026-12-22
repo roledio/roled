@@ -13,7 +13,7 @@ import (
 	"github.com/roledio/roled/auth/pkg/utils/encryptionutil"
 )
 
-func (s *oAuthConnectionService) GetOAuthConnectionDetails(ctx context.Context, req *models.GetOAuthConnectionRequest) (*models.OAuthConnectionDetails, error) {
+func (s *service) GetOAuthConnectionDetails(ctx context.Context, req *models.GetOAuthConnectionRequest) (*models.OAuthConnectionDetails, error) {
 	_, _, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

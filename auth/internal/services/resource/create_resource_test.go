@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
@@ -12,7 +14,6 @@ import (
 	rm "github.com/roledio/roled/auth/internal/repositories/mocks"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestCreateResourceAtomicPermissions(t *testing.T) {
@@ -94,7 +95,7 @@ func TestCreateResourceAtomicPermissions(t *testing.T) {
 					}
 				}
 			}
-			result, err := NewResourceService(reg, nil).CreateResource(ctx, &req)
+			result, err := NewService(reg, nil).CreateResource(ctx, &req)
 			if stage == "success" || stage == "empty permissions" || stage == "same code" {
 				require.NoError(t, err)
 				require.Equal(t, saved.ID, result.ID)

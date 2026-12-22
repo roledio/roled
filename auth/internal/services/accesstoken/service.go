@@ -11,20 +11,20 @@ import (
 
 const tokenTypeBearer = "bearer"
 
-type AccessTokenService interface {
+type Service interface {
 	ExchangeToken(ctx context.Context, req *models.ExchangeTokenRequest) (*models.ExchangeTokenResponse, error)
 	GetCurrentAccessToken(ctx context.Context) (*models.AccessTokenDetails, error)
 	RevokeCurrentToken(ctx context.Context, req *models.RevokeCurrentTokenRequest) error
 }
 
-type accessTokenService struct {
+type service struct {
 	defaultConfig *configs.DefaultConfig
 	registry      repositories.Registry
 	redisService  redis.Service
 }
 
-func NewAccessTokenService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, redisService redis.Service) AccessTokenService {
-	return &accessTokenService{
+func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry, redisService redis.Service) Service {
+	return &service{
 		defaultConfig: defaultConfig,
 		registry:      registry,
 		redisService:  redisService,

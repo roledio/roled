@@ -3,13 +3,14 @@ package role
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/roledio/roled/auth/internal/constants"
 	"github.com/roledio/roled/auth/internal/entities"
 	"github.com/roledio/roled/auth/internal/models"
 	im "github.com/roledio/roled/auth/internal/repositories/interfaces/mocks"
 	rm "github.com/roledio/roled/auth/internal/repositories/mocks"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestGetRoleDetailsFailuresAndMapping(t *testing.T) {
@@ -44,7 +45,7 @@ func TestGetRoleDetailsFailuresAndMapping(t *testing.T) {
 					p.On("FindByRoleID", ctx, "id").Return([]entities.RolePermission{{PermissionID: "read"}}, e).Once()
 				}
 			}
-			result, err := NewRoleService(reg, nil).GetRoleDetails(ctx, &models.GetRoleDetailsRequest{ProjectID: "project", RoleID: "id"})
+			result, err := NewService(reg, nil).GetRoleDetails(ctx, &models.GetRoleDetailsRequest{ProjectID: "project", RoleID: "id"})
 			if stage == "success" {
 				require.NoError(t, err)
 				require.Equal(t, "id", result.ID)

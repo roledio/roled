@@ -7,40 +7,40 @@ import (
 	"github.com/roledio/roled/auth/internal/services/authorize"
 	"github.com/roledio/roled/auth/internal/services/branding"
 	"github.com/roledio/roled/auth/internal/services/member"
-	"github.com/roledio/roled/auth/internal/services/user"
+	"github.com/roledio/roled/auth/internal/services/projectuser"
 	"github.com/roledio/roled/auth/pkg/redis"
 )
 
 type Dependencies struct {
-	Registry         repositories.Registry
-	Redis            redis.Service
-	AuthorizeService authorize.AuthorizeService
-	UserService      user.UserService
-	MemberService    member.MemberService
-	BrandingService  branding.Service
+	Registry           repositories.Registry
+	Redis              redis.Service
+	AuthorizeService   authorize.Service
+	ProjectUserService projectuser.Service
+	MemberService      member.Service
+	BrandingService    branding.Service
 }
 
 type handler struct {
-	app              *fiber.App
-	defaultConfig    *configs.DefaultConfig
-	repo             repositories.Registry
-	redisService     redis.Service
-	authorizeService authorize.AuthorizeService
-	userService      user.UserService
-	memberService    member.MemberService
-	brandingService  branding.Service
+	app                *fiber.App
+	defaultConfig      *configs.DefaultConfig
+	repo               repositories.Registry
+	redisService       redis.Service
+	authorizeService   authorize.Service
+	projectuserService projectuser.Service
+	memberService      member.Service
+	brandingService    branding.Service
 }
 
 func NewHandler(app *fiber.App, defaultConfig *configs.DefaultConfig, deps *Dependencies) *handler {
 	return &handler{
-		app:              app,
-		defaultConfig:    defaultConfig,
-		repo:             deps.Registry,
-		redisService:     deps.Redis,
-		authorizeService: deps.AuthorizeService,
-		userService:      deps.UserService,
-		memberService:    deps.MemberService,
-		brandingService:  deps.BrandingService,
+		app:                app,
+		defaultConfig:      defaultConfig,
+		repo:               deps.Registry,
+		redisService:       deps.Redis,
+		authorizeService:   deps.AuthorizeService,
+		projectuserService: deps.ProjectUserService,
+		memberService:      deps.MemberService,
+		brandingService:    deps.BrandingService,
 	}
 }
 

@@ -69,7 +69,7 @@ func TestPermission_RouteNoRequiredPermissions(t *testing.T) {
 	}
 
 	// Mock permissions - but shouldn't be called
-	mockRoleRepo.EXPECT().FindByUserID(mock.Anything, "user-id").Return(&entities.Role{ID: "role-id"}, nil).Maybe()
+	mockRoleRepo.EXPECT().FindByUserIDAndProjectID(mock.Anything, "user-id", "").Return(&entities.Role{ID: "role-id"}, nil).Maybe()
 	mockPermissionRepo.EXPECT().FindByRoleID(mock.Anything, "role-id").Return([]interfaces.PermissionResource{}, nil).Maybe()
 
 	// Setup middleware chain: first set token, then check permission
@@ -106,7 +106,7 @@ func TestPermission_UserHasPermission(t *testing.T) {
 	}
 
 	// Mock role
-	mockRoleRepo.EXPECT().FindByUserID(mock.Anything, "user-id").Return(&entities.Role{ID: "role-id"}, nil).Once()
+	mockRoleRepo.EXPECT().FindByUserIDAndProjectID(mock.Anything, "user-id", "").Return(&entities.Role{ID: "role-id"}, nil).Once()
 
 	// Mock permissions
 	permissions := []interfaces.PermissionResource{
@@ -151,7 +151,7 @@ func TestPermission_UserNoPermission(t *testing.T) {
 	}
 
 	// Mock role
-	mockRoleRepo.EXPECT().FindByUserID(mock.Anything, "user-id").Return(&entities.Role{ID: "role-id"}, nil).Once()
+	mockRoleRepo.EXPECT().FindByUserIDAndProjectID(mock.Anything, "user-id", "").Return(&entities.Role{ID: "role-id"}, nil).Once()
 
 	// Mock empty permissions
 	permissions := []interfaces.PermissionResource{}
@@ -286,7 +286,7 @@ func TestPermission_FindByUserIDError(t *testing.T) {
 	}
 
 	// Mock repository error
-	mockRoleRepo.EXPECT().FindByUserID(mock.Anything, "user-id").Return(nil, assert.AnError).Once()
+	mockRoleRepo.EXPECT().FindByUserIDAndProjectID(mock.Anything, "user-id", "").Return(nil, assert.AnError).Once()
 
 	// Setup middleware chain: first set token, then check permission
 	app.Use(func(c fiber.Ctx) error {

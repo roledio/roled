@@ -16,7 +16,7 @@ import (
 	"go.openly.dev/pointy"
 )
 
-func (s *clientService) UpdateClient(ctx context.Context, req *models.UpdateClientRequest) (*models.ClientDetailsAndPermissions, error) {
+func (s *service) UpdateClient(ctx context.Context, req *models.UpdateClientRequest) (*models.ClientDetailsAndPermissions, error) {
 	_, project, err := shared.ValidateProject(ctx, s.registry, req.ProjectID)
 	if err != nil {
 		return nil, err

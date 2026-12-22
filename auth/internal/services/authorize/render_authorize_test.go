@@ -76,7 +76,7 @@ func TestAuthorizeService_RenderAuthorize_Success(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -111,7 +111,7 @@ func TestAuthorizeService_RenderAuthorize_ClientNotFound(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -174,7 +174,7 @@ func TestAuthorizeService_RenderAuthorize_InvalidRedirectURI(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request with invalid redirect URL
 	req := &models.RenderAuthorizeRequest{
@@ -209,7 +209,7 @@ func TestAuthorizeService_RenderAuthorize_DatabaseError(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -249,7 +249,7 @@ func TestAuthorizeService_RenderAuthorize_ClientNotActive(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -294,7 +294,7 @@ func TestAuthorizeService_RenderAuthorize_AccountNotFound(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -343,7 +343,7 @@ func TestAuthorizeService_RenderAuthorize_AccountNotActive(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -397,7 +397,7 @@ func TestAuthorizeService_RenderAuthorize_ProjectNotFound(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -455,7 +455,7 @@ func TestAuthorizeService_RenderAuthorize_ProjectNotActive(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -536,7 +536,7 @@ func TestAuthorizeService_RenderAuthorize_WithForgotPassword(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -629,7 +629,7 @@ func TestAuthorizeService_RenderAuthorize_WithOAuthConnections(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -731,7 +731,7 @@ func TestAuthorizeService_RenderAuthorize_OAuthConnectionDisabled(t *testing.T) 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -814,7 +814,7 @@ func TestAuthorizeService_RenderAuthorize_OAuthConnectionError(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -889,7 +889,7 @@ func TestAuthorizeService_RenderAuthorize_ProjectSettingError(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -935,7 +935,7 @@ func TestAuthorizeService_RenderAuthorize_AccountRepositoryError(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -990,7 +990,7 @@ func TestAuthorizeService_RenderAuthorize_ProjectRepositoryError(t *testing.T) {
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -1054,7 +1054,7 @@ func TestAuthorizeService_RenderAuthorize_RedirectURIRepositoryError(t *testing.
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
 	defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-	service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+	service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 	// Test request
 	req := &models.RenderAuthorizeRequest{
@@ -1145,7 +1145,7 @@ func TestAuthorizeService_RenderAuthorize_DefaultCredentials(t *testing.T) {
 
 			defaultConfig := configs.DefaultConfig{}
 			defaultConfig.JWT.AuthCodeExpiryDuration = "1m"
-			service := NewAuthorizeService(&defaultConfig, mockRegistry, nil, nil)
+			service := NewService(&defaultConfig, mockRegistry, nil, nil)
 
 			req := &models.RenderAuthorizeRequest{
 				ClientID:     "test-client",

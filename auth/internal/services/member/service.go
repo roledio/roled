@@ -16,7 +16,7 @@ import (
 	pkgredis "github.com/roledio/roled/auth/pkg/redis"
 )
 
-// MemberService defines the member service interface.
+// Service defines the member service interface.
 //
 // A member is a user that belongs to the system project (Roled Console).
 // Users in other projects are not considered members; they are only associated
@@ -25,7 +25,7 @@ import (
 // This service is strictly scoped to the system project context, which means all
 // operations performed in this service must always check and validate against the
 // system project from the access token, except methods for the web handler.
-type MemberService interface {
+type Service interface {
 	GetMembers(ctx context.Context, req *models.GetMembersRequest) ([]models.GetMembersResponse, int, error)
 	GetMemberDetails(ctx context.Context, req *models.GetMemberDetailsRequest) (*models.GetMemberDetailsResponse, error)
 	CreateMember(ctx context.Context, req *models.CreateMemberRequest) (*models.CreateMemberResponse, error)
@@ -38,16 +38,16 @@ type MemberService interface {
 	SubmitActivateMember(ctx context.Context, req *models.SubmitActivateMemberRequest) (*models.SubmitActivateMemberResponse, error)
 }
 
-type memberService struct {
+type service struct {
 	defaultConfig  *configs.DefaultConfig
 	registry       repositories.Registry
 	emailPublisher queues.Publisher
 	redisService   pkgredis.Service
 }
 
-func NewMemberService(defaultConfig *configs.DefaultConfig, registry repositories.Registry,
-	emailPublisher queues.Publisher, redisService pkgredis.Service) MemberService {
-	return &memberService{
+func NewService(defaultConfig *configs.DefaultConfig, registry repositories.Registry,
+	emailPublisher queues.Publisher, redisService pkgredis.Service) Service {
+	return &service{
 		defaultConfig:  defaultConfig,
 		registry:       registry,
 		emailPublisher: emailPublisher,
@@ -58,7 +58,7 @@ func NewMemberService(defaultConfig *configs.DefaultConfig, registry repositorie
 // validateMustSystemProject validates that the access token in the context
 // belongs to the system project. It returns the access token and system project
 // entity if validation passes.
-func (s *memberService) validateMustSystemProject(ctx context.Context) (*entities.AccessToken, *entities.Project, error) {
+func (s *service) validateMustSystemProject(ctx context.Context) (*entities.AccessToken, *entities.Project, error) {
 	projectRepo := s.registry.ProjectRepository()
 	systemProject, err := projectRepo.FindSystem(ctx)
 	if err != nil {

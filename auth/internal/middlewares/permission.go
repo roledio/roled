@@ -35,7 +35,7 @@ func Permission(registry repositories.Registry) fiber.Handler {
 		permissionsRepo := registry.PermissionRepository()
 		accessToken := localAccessToken.(*entities.AccessToken)
 		if accessToken.UserID != nil {
-			role, err := registry.RoleRepository().FindByUserID(ctx, *accessToken.UserID)
+			role, err := registry.RoleRepository().FindByUserIDAndProjectID(ctx, *accessToken.UserID, accessToken.ProjectID)
 			if err != nil {
 				log.WithContext(ctx).Errorw("Failed to find role by user ID", "error", err)
 				return responseutil.SendError(c, errors.ErrSystemError.WithError(err))
@@ -154,7 +154,7 @@ var routePermissionsMap = map[string][]string{
 	constants.RouteUpdateProjectRoles:    {constants.PermissionUpdateRoles},
 	constants.RouteDeleteProjectRoles:    {constants.PermissionDeleteRoles},
 
-	// User routes
+	// Project user routes
 	constants.RouteGetProjectUsers:               {constants.PermissionReadUsers},
 	constants.RouteGetProjectUserDetails:         {constants.PermissionReadUsers},
 	constants.RouteGetProjectExternalUserDetails: {constants.PermissionReadUsers},
@@ -164,4 +164,11 @@ var routePermissionsMap = map[string][]string{
 	constants.RouteResendVerificationEmail:       {constants.PermissionReadUsers},
 	constants.RouteRequestPasswordReset:          {constants.PermissionReadUsers},
 	constants.RouteInviteProjectUser:             {constants.PermissionCreateUsers},
+
+	// User routes
+	constants.RouteGetUsers:       {constants.PermissionReadUsers},
+	constants.RouteGetUserDetails: {constants.PermissionReadUsers},
+	constants.RouteCreateUsers:    {constants.PermissionCreateUsers},
+	constants.RouteUpdateUsers:    {constants.PermissionUpdateUsers},
+	constants.RouteDeleteUsers:    {constants.PermissionDeleteUsers},
 }
