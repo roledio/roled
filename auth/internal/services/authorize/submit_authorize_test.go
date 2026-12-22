@@ -87,7 +87,7 @@ func TestAuthorizeService_SubmitAuthorize_Success(t *testing.T) {
 		PasswordHash: &passwordHash,
 		IsActive:     true,
 	}
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "testuser@yahoo.com").Return(user, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "testuser@yahoo.com").Return(user, nil)
 
 	// Mock account found
 	account := &entities.Account{
@@ -95,6 +95,11 @@ func TestAuthorizeService_SubmitAuthorize_Success(t *testing.T) {
 		IsActive: true,
 	}
 	mockAccountRepo.EXPECT().FindByID(ctx, "test-account").Return(account, nil)
+
+	// Mock project membership lookup (active member of the project)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "test-project", "test-user").Return(&entities.UserProject{ID: "up-1", IsActive: true}, nil)
 
 	// Mock auth code create success
 	mockAuthCodeRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.AuthCode")).Return(nil)
@@ -184,7 +189,7 @@ func TestAuthorizeService_SubmitAuthorize_UserNotFound(t *testing.T) {
 	mockAccountRepo.EXPECT().FindByID(ctx, "test-account").Return(account, nil)
 
 	// Mock user not found
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "invaliduser@yahoo.com").Return(nil, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "invaliduser@yahoo.com").Return(nil, nil)
 
 	// Create service
 	defaultConfig := configs.DefaultConfig{}
@@ -282,7 +287,7 @@ func TestAuthorizeService_SubmitAuthorize_AuthCodeCreateError(t *testing.T) {
 		PasswordHash: &passwordHash,
 		IsActive:     true,
 	}
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "testuser@yahoo.com").Return(user, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "testuser@yahoo.com").Return(user, nil)
 
 	// Mock account found
 	account := &entities.Account{
@@ -290,6 +295,11 @@ func TestAuthorizeService_SubmitAuthorize_AuthCodeCreateError(t *testing.T) {
 		IsActive: true,
 	}
 	mockAccountRepo.EXPECT().FindByID(ctx, "test-account").Return(account, nil)
+
+	// Mock project membership lookup (active member of the project)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "test-project", "test-user").Return(&entities.UserProject{ID: "up-1", IsActive: true}, nil)
 
 	// Mock auth code create error
 	dbErr := assert.AnError
@@ -380,7 +390,7 @@ func TestAuthorizeService_SubmitAuthorize_InvalidPassword(t *testing.T) {
 		PasswordHash: &wrongPasswordHash,
 		IsActive:     true,
 	}
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "testuser@yahoo.com").Return(user, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "testuser@yahoo.com").Return(user, nil)
 
 	// Mock account found
 	account := &entities.Account{
@@ -473,7 +483,7 @@ func TestAuthorizeService_SubmitAuthorize_UserHasNoPassword(t *testing.T) {
 		PasswordHash: nil, // No password
 		IsActive:     true,
 	}
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "testuser@yahoo.com").Return(user, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "testuser@yahoo.com").Return(user, nil)
 
 	// Mock account found
 	account := &entities.Account{
@@ -568,7 +578,7 @@ func TestAuthorizeService_SubmitAuthorize_UserNotActive(t *testing.T) {
 		PasswordHash: &passwordHash,
 		IsActive:     false, // Not active
 	}
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "testuser@yahoo.com").Return(user, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "testuser@yahoo.com").Return(user, nil)
 
 	// Mock account found
 	account := &entities.Account{
@@ -617,6 +627,7 @@ func TestAuthorizeService_SubmitAuthorize_SignupSuccess_SystemProject(t *testing
 	mockAccountRepo := interfacemocks.NewMockAccountRepository(t)
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 	mockAuthCodeRepo := interfacemocks.NewMockAuthCodeRepository(t)
 	mockRedirectURIRepo := interfacemocks.NewMockRedirectURIRepository(t)
 
@@ -628,6 +639,7 @@ func TestAuthorizeService_SubmitAuthorize_SignupSuccess_SystemProject(t *testing
 	mockRegistry.EXPECT().AccountRepository().Return(mockAccountRepo)
 	mockRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
 	mockRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 	mockRegistry.EXPECT().AuthCodeRepository().Return(mockAuthCodeRepo)
 	mockRegistry.EXPECT().RedirectURIRepository().Return(mockRedirectURIRepo)
 	mockRegistry.EXPECT().Tx(mock.AnythingOfType("func(repositories.Registry) error")).Return(nil).Run(func(fn func(repositories.Registry) error) {
@@ -671,7 +683,7 @@ func TestAuthorizeService_SubmitAuthorize_SignupSuccess_SystemProject(t *testing
 	mockAccountRepo.EXPECT().FindByID(ctx, "test-account").Return(account, nil)
 
 	// Mock user not found (for signup)
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "newuser@example.com").Return(nil, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "newuser@example.com").Return(nil, nil)
 
 	// Mock account creation
 	mockAccountRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.Account")).Return(nil)
@@ -681,6 +693,9 @@ func TestAuthorizeService_SubmitAuthorize_SignupSuccess_SystemProject(t *testing
 
 	// Mock user creation
 	mockUserRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.User")).Return(nil)
+
+	// Mock user project membership creation
+	mockUserProjectRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.UserProject")).Return(nil)
 
 	// Mock user role creation
 	mockUserRoleRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.UserRole")).Return(nil)
@@ -860,7 +875,7 @@ func TestAuthorizeService_SubmitAuthorize_UserAlreadyExists(t *testing.T) {
 		ID:    "existing-user",
 		Email: pointy.String("existing@example.com"),
 	}
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "existing@example.com").Return(existingUser, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "existing@example.com").Return(existingUser, nil)
 
 	// Mock account found
 	account := &entities.Account{

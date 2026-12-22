@@ -31,6 +31,7 @@ type Registry interface {
 	AccessTokenRepository() interfaces.AccessTokenRepository
 	RefreshTokenRepository() interfaces.RefreshTokenRepository
 	UserRepository() interfaces.UserRepository
+	UserProjectRepository() interfaces.UserProjectRepository
 	UserRoleRepository() interfaces.UserRoleRepository
 	UserIdentityRepository() interfaces.UserIdentityRepository
 	ResourceRepository() interfaces.ResourceRepository
@@ -202,6 +203,16 @@ func (r *registry) UserRepository() interfaces.UserRepository {
 	repo := mariadb.NewUserRepository(r.qx)
 	if r.redisService != nil {
 		return redis.NewUserRepository(repo,
+			r.redisService,
+			r.defaultConfig.CacheDefaultTTLDuration)
+	}
+	return repo
+}
+
+func (r *registry) UserProjectRepository() interfaces.UserProjectRepository {
+	repo := mariadb.NewUserProjectRepository(r.qx)
+	if r.redisService != nil {
+		return redis.NewUserProjectRepository(repo,
 			r.redisService,
 			r.defaultConfig.CacheDefaultTTLDuration)
 	}

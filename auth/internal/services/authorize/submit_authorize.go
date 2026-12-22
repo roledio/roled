@@ -71,7 +71,7 @@ func (s *authorizeService) SubmitAuthorize(ctx context.Context, req *models.Subm
 func (s *authorizeService) validateSignin(ctx context.Context, project *entities.Project, req *models.SubmitAuthorizeRequest) (*entities.User, error) {
 	userRepo := s.registry.UserRepository()
 	email := strings.ToLower(req.Email) // Lowercase email before lookup
-	user, err := userRepo.FindByProjectIDAndEmail(ctx, project.ID, email)
+	user, err := userRepo.FindByAccountIDAndEmail(ctx, project.AccountID, email)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to find user", "error", err)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
@@ -91,6 +91,15 @@ func (s *authorizeService) validateSignin(ctx context.Context, project *entities
 	// Verify password
 	if !passwordutil.IsValidPassword(req.Password, *user.PasswordHash) {
 		log.WithContext(ctx).Errorw("Invalid password", "user_id", user.ID)
+		return nil, errors.ErrInvalidUserCredentials
+	}
+	up, err := s.registry.UserProjectRepository().FindByProjectIDAndUserID(ctx, project.ID, user.ID)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+		return nil, pkgerrors.ErrSystemError.WithError(err)
+	}
+	if up == nil || !up.IsActive {
+		log.WithContext(ctx).Errorw("User is not an active member of the project", "user_id", user.ID, "project_id", project.ID)
 		return nil, errors.ErrInvalidUserCredentials
 	}
 	return user, nil
@@ -114,7 +123,7 @@ func (s *authorizeService) validateSignup(ctx context.Context, project *entities
 	}
 	// Check if user already exists
 	userRepo := s.registry.UserRepository()
-	existingUser, err := userRepo.FindByProjectIDAndEmail(ctx, project.ID, req.Email)
+	existingUser, err := userRepo.FindByAccountIDAndEmail(ctx, project.AccountID, req.Email)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to check existing user", "error", err)
 		return pkgerrors.ErrSystemError.WithError(err)
@@ -181,7 +190,6 @@ func (s *authorizeService) processSignup(ctx context.Context,
 	user := &entities.User{
 		ID:           idutil.NewID(),
 		AccountID:    account.ID,
-		ProjectID:    project.ID,
 		Email:        &email,
 		PasswordHash: &passwordHash,
 		DisplayName:  displayName,
@@ -193,10 +201,25 @@ func (s *authorizeService) processSignup(ctx context.Context,
 		log.WithContext(ctx).Errorw("Failed to create user", "error", err)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
+
+	// Create user project
+	userProjectRepo := registry.UserProjectRepository()
+	userProject := &entities.UserProject{
+		ID:        idutil.NewID(),
+		UserID:    user.ID,
+		ProjectID: project.ID,
+		IsActive:  true,
+	}
+	err = userProjectRepo.Create(ctx, userProject)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to create user project", "error", err)
+		return nil, pkgerrors.ErrSystemError.WithError(err)
+	}
+
 	// Assign default role
 	userRole := &entities.UserRole{
-		UserID: user.ID,
-		RoleID: *projectSetting.DefaultSignupRoleID,
+		UserProjectID: userProject.ID,
+		RoleID:        *projectSetting.DefaultSignupRoleID,
 	}
 	userRoleRepo := registry.UserRoleRepository()
 	err = userRoleRepo.Create(ctx, userRole)
@@ -240,6 +263,7 @@ func (s *authorizeService) publishVerificationEmail(ctx context.Context, loginUR
 		From:            fmt.Sprintf(s.defaultConfig.Email.From, project.Name),
 		Subject:         "Verify your email for " + project.Name,
 		ProjectName:     project.Name,
+		ProjectID:       project.ID,
 		ProjectLogoURL:  project.LogoURL,
 		ProjectIsSystem: project.IsSystem,
 		LoginURL:        loginURL,
