@@ -81,19 +81,19 @@ func (s *memberService) prepareRenderActivateMember(ctx context.Context, userID 
 		return nil, errors.ErrAccountNotActive
 	}
 
-	// Validate project
+	// Validate project (members always belong to the system project)
 	projectRepo := s.registry.ProjectRepository()
-	project, err := projectRepo.FindByID(ctx, user.ProjectID)
+	project, err := projectRepo.FindSystem(ctx)
 	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find project by ID", "error", err, "project_id", user.ProjectID)
+		log.WithContext(ctx).Errorw("Failed to find system project", "error", err)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 	if project == nil {
-		log.WithContext(ctx).Errorw("Project not found", "project_id", user.ProjectID)
+		log.WithContext(ctx).Errorw("System project not found")
 		return nil, errors.ErrProjectNotFound
 	}
 	if !project.IsActive {
-		log.WithContext(ctx).Errorw("Project is not active", "project_id", user.ProjectID)
+		log.WithContext(ctx).Errorw("Project is not active", "project_id", project.ID)
 		return nil, errors.ErrProjectNotActive
 	}
 

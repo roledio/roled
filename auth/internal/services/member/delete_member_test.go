@@ -233,7 +233,6 @@ func TestMemberService_DeleteMember_ClientJWT_SystemAccount_Success(t *testing.T
 	targetUser := &entities.User{
 		ID:        "target-user-id",
 		AccountID: "other-account",
-		ProjectID: "system-project-id",
 	}
 
 	// Setup mocks
@@ -242,6 +241,8 @@ func TestMemberService_DeleteMember_ClientJWT_SystemAccount_Success(t *testing.T
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 	mockAccessTokenRepo := interfacemocks.NewMockAccessTokenRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 
 	// Mock registry to return repositories
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
@@ -266,14 +267,20 @@ func TestMemberService_DeleteMember_ClientJWT_SystemAccount_Success(t *testing.T
 		innerRegistry := repositorymocks.NewMockRegistry(t)
 		innerRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
 		innerRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+		innerRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+		innerRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
 		innerRegistry.EXPECT().AccessTokenRepository().Return(mockAccessTokenRepo)
 		return fn(innerRegistry)
 	})
 
 	// Mock delete operations
 	mockMemberRepo.EXPECT().Delete(ctx, targetMember).Return(1, nil)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(&entities.UserProject{ID: "user-project-id"}, nil)
+	mockUserRoleRepo.EXPECT().DeleteByUserProjectID(ctx, "user-project-id").Return(1, nil)
+	mockUserProjectRepo.EXPECT().DeleteByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(1, nil)
+	mockAccessTokenRepo.EXPECT().DeleteByUserIDAndProjectID(ctx, "target-user-id", "system-project-id").Return(0, nil)
+	mockUserProjectRepo.EXPECT().CountByUserID(ctx, "target-user-id").Return(0, nil)
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
-	mockAccessTokenRepo.EXPECT().DeleteByUserID(ctx, "target-user-id").Return(0, nil)
 
 	// Create service
 	service := &memberService{
@@ -387,7 +394,6 @@ func TestMemberService_DeleteMember_ClientJWT_NonSystemAccount_Success(t *testin
 	targetUser := &entities.User{
 		ID:        "target-user-id",
 		AccountID: "test-account",
-		ProjectID: "system-project-id",
 	}
 
 	// Setup mocks
@@ -396,6 +402,8 @@ func TestMemberService_DeleteMember_ClientJWT_NonSystemAccount_Success(t *testin
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 	mockAccessTokenRepo := interfacemocks.NewMockAccessTokenRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 
 	// Mock registry to return repositories
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
@@ -420,14 +428,20 @@ func TestMemberService_DeleteMember_ClientJWT_NonSystemAccount_Success(t *testin
 		innerRegistry := repositorymocks.NewMockRegistry(t)
 		innerRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
 		innerRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+		innerRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+		innerRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
 		innerRegistry.EXPECT().AccessTokenRepository().Return(mockAccessTokenRepo)
 		return fn(innerRegistry)
 	})
 
 	// Mock delete operations
 	mockMemberRepo.EXPECT().Delete(ctx, targetMember).Return(1, nil)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(&entities.UserProject{ID: "user-project-id"}, nil)
+	mockUserRoleRepo.EXPECT().DeleteByUserProjectID(ctx, "user-project-id").Return(1, nil)
+	mockUserProjectRepo.EXPECT().DeleteByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(1, nil)
+	mockAccessTokenRepo.EXPECT().DeleteByUserIDAndProjectID(ctx, "target-user-id", "system-project-id").Return(0, nil)
+	mockUserProjectRepo.EXPECT().CountByUserID(ctx, "target-user-id").Return(0, nil)
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
-	mockAccessTokenRepo.EXPECT().DeleteByUserID(ctx, "target-user-id").Return(0, nil)
 
 	// Create service
 	service := &memberService{
@@ -592,7 +606,6 @@ func TestMemberService_DeleteMember_UserJWT_SystemAccount_Success(t *testing.T) 
 	targetUser := &entities.User{
 		ID:        "target-user-id",
 		AccountID: "other-account",
-		ProjectID: "system-project-id",
 	}
 
 	// Setup mocks
@@ -601,6 +614,8 @@ func TestMemberService_DeleteMember_UserJWT_SystemAccount_Success(t *testing.T) 
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 	mockAccessTokenRepo := interfacemocks.NewMockAccessTokenRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 
 	// Mock registry to return repositories
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
@@ -625,14 +640,20 @@ func TestMemberService_DeleteMember_UserJWT_SystemAccount_Success(t *testing.T) 
 		innerRegistry := repositorymocks.NewMockRegistry(t)
 		innerRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
 		innerRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+		innerRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+		innerRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
 		innerRegistry.EXPECT().AccessTokenRepository().Return(mockAccessTokenRepo)
 		return fn(innerRegistry)
 	})
 
 	// Mock delete operations
 	mockMemberRepo.EXPECT().Delete(ctx, targetMember).Return(1, nil)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(&entities.UserProject{ID: "user-project-id"}, nil)
+	mockUserRoleRepo.EXPECT().DeleteByUserProjectID(ctx, "user-project-id").Return(1, nil)
+	mockUserProjectRepo.EXPECT().DeleteByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(1, nil)
+	mockAccessTokenRepo.EXPECT().DeleteByUserIDAndProjectID(ctx, "target-user-id", "system-project-id").Return(0, nil)
+	mockUserProjectRepo.EXPECT().CountByUserID(ctx, "target-user-id").Return(0, nil)
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
-	mockAccessTokenRepo.EXPECT().DeleteByUserID(ctx, "target-user-id").Return(0, nil)
 
 	// Create service
 	service := &memberService{
@@ -751,7 +772,6 @@ func TestMemberService_DeleteMember_UserJWT_NonSystemAccount_Success(t *testing.
 	targetUser := &entities.User{
 		ID:        "target-user-id",
 		AccountID: "test-account",
-		ProjectID: "system-project-id",
 	}
 
 	// Setup mocks
@@ -760,6 +780,8 @@ func TestMemberService_DeleteMember_UserJWT_NonSystemAccount_Success(t *testing.
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 	mockAccessTokenRepo := interfacemocks.NewMockAccessTokenRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 
 	// Mock registry to return repositories
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
@@ -787,14 +809,20 @@ func TestMemberService_DeleteMember_UserJWT_NonSystemAccount_Success(t *testing.
 		innerRegistry := repositorymocks.NewMockRegistry(t)
 		innerRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
 		innerRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+		innerRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+		innerRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
 		innerRegistry.EXPECT().AccessTokenRepository().Return(mockAccessTokenRepo)
 		return fn(innerRegistry)
 	})
 
 	// Mock delete operations
 	mockMemberRepo.EXPECT().Delete(ctx, targetMember).Return(1, nil)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(&entities.UserProject{ID: "user-project-id"}, nil)
+	mockUserRoleRepo.EXPECT().DeleteByUserProjectID(ctx, "user-project-id").Return(1, nil)
+	mockUserProjectRepo.EXPECT().DeleteByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(1, nil)
+	mockAccessTokenRepo.EXPECT().DeleteByUserIDAndProjectID(ctx, "target-user-id", "system-project-id").Return(0, nil)
+	mockUserProjectRepo.EXPECT().CountByUserID(ctx, "target-user-id").Return(0, nil)
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
-	mockAccessTokenRepo.EXPECT().DeleteByUserID(ctx, "target-user-id").Return(0, nil)
 
 	// Create service
 	service := &memberService{
@@ -1050,7 +1078,6 @@ func TestMemberService_DeleteMember_TransactionFailure_MemberDeleteError(t *test
 	targetUser := &entities.User{
 		ID:        "target-user-id",
 		AccountID: "other-account",
-		ProjectID: "system-project-id",
 	}
 
 	// Setup mocks
@@ -1138,7 +1165,6 @@ func TestMemberService_DeleteMember_TransactionFailure_UserDeleteError(t *testin
 	targetUser := &entities.User{
 		ID:        "target-user-id",
 		AccountID: "other-account",
-		ProjectID: "system-project-id",
 	}
 
 	// Setup mocks
@@ -1146,6 +1172,9 @@ func TestMemberService_DeleteMember_TransactionFailure_UserDeleteError(t *testin
 	mockProjectRepo := interfacemocks.NewMockProjectRepository(t)
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockAccessTokenRepo := interfacemocks.NewMockAccessTokenRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 
 	// Mock registry to return repositories
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
@@ -1170,12 +1199,19 @@ func TestMemberService_DeleteMember_TransactionFailure_UserDeleteError(t *testin
 		innerRegistry := repositorymocks.NewMockRegistry(t)
 		innerRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
 		innerRegistry.EXPECT().UserRepository().Return(mockUserRepo)
-		// AccessTokenRepository is not called because user delete fails
+		innerRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+		innerRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
+		innerRegistry.EXPECT().AccessTokenRepository().Return(mockAccessTokenRepo)
 		return fn(innerRegistry)
 	})
 
-	// Mock delete operations - member delete succeeds, user delete fails
+	// Mock delete operations - membership and tokens succeed, user delete fails
 	mockMemberRepo.EXPECT().Delete(ctx, targetMember).Return(1, nil)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(&entities.UserProject{ID: "user-project-id"}, nil)
+	mockUserRoleRepo.EXPECT().DeleteByUserProjectID(ctx, "user-project-id").Return(1, nil)
+	mockUserProjectRepo.EXPECT().DeleteByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(1, nil)
+	mockAccessTokenRepo.EXPECT().DeleteByUserIDAndProjectID(ctx, "target-user-id", "system-project-id").Return(0, nil)
+	mockUserProjectRepo.EXPECT().CountByUserID(ctx, "target-user-id").Return(0, nil)
 	dbErr := assert.AnError
 	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(0, dbErr)
 
@@ -1228,7 +1264,6 @@ func TestMemberService_DeleteMember_TransactionFailure_AccessTokenDeleteError(t 
 	targetUser := &entities.User{
 		ID:        "target-user-id",
 		AccountID: "other-account",
-		ProjectID: "system-project-id",
 	}
 
 	// Setup mocks
@@ -1237,6 +1272,8 @@ func TestMemberService_DeleteMember_TransactionFailure_AccessTokenDeleteError(t 
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
 	mockAccessTokenRepo := interfacemocks.NewMockAccessTokenRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 
 	// Mock registry to return repositories
 	mockRegistry.EXPECT().ProjectRepository().Return(mockProjectRepo)
@@ -1260,16 +1297,19 @@ func TestMemberService_DeleteMember_TransactionFailure_AccessTokenDeleteError(t 
 		// Create inner registry for transaction
 		innerRegistry := repositorymocks.NewMockRegistry(t)
 		innerRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
-		innerRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+		innerRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+		innerRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
 		innerRegistry.EXPECT().AccessTokenRepository().Return(mockAccessTokenRepo)
 		return fn(innerRegistry)
 	})
 
-	// Mock delete operations - member and user delete succeed, access token delete fails
+	// Mock delete operations - member and membership deletes succeed, access token delete fails
 	mockMemberRepo.EXPECT().Delete(ctx, targetMember).Return(1, nil)
-	mockUserRepo.EXPECT().DeleteByID(ctx, "target-user-id").Return(1, nil)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(&entities.UserProject{ID: "user-project-id"}, nil)
+	mockUserRoleRepo.EXPECT().DeleteByUserProjectID(ctx, "user-project-id").Return(1, nil)
+	mockUserProjectRepo.EXPECT().DeleteByProjectIDAndUserID(ctx, "system-project-id", "target-user-id").Return(1, nil)
 	dbErr := assert.AnError
-	mockAccessTokenRepo.EXPECT().DeleteByUserID(ctx, "target-user-id").Return(0, dbErr)
+	mockAccessTokenRepo.EXPECT().DeleteByUserIDAndProjectID(ctx, "target-user-id", "system-project-id").Return(0, dbErr)
 
 	// Create service
 	service := &memberService{

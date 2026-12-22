@@ -70,19 +70,29 @@ func (s *memberService) CreateMember(ctx context.Context, req *models.CreateMemb
 
 	email := strings.ToLower(req.Email)
 
-	// Check if user with the same email already exists under system project
+	// Check if user with the same email already exists under the system project.
+	// Users are account-level identities; membership in the system project is
+	// what makes them a member of the target account.
 	userRepo := s.registry.UserRepository()
-	existingUser, err := userRepo.FindByProjectIDAndEmail(ctx, systemProject.ID, email)
+	userProjectRepo := s.registry.UserProjectRepository()
+	existingUser, err := userRepo.FindByAccountIDAndEmail(ctx, targetAccountID, email)
 	if err != nil {
-		log.WithContext(ctx).Errorw("Failed to find user by project ID and email", "error", err, "project_id", systemProject.ID, "email", email)
+		log.WithContext(ctx).Errorw("Failed to find user by account ID and email", "error", err, "account_id", targetAccountID, "email", email)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 	if existingUser != nil {
-		log.WithContext(ctx).Errorw("User with the same email already exists under the system project",
-			"email", email,
-			"user_account_id", existingUser.AccountID,
-			"req_account_id", req.AccountID)
-		return nil, errors.ErrUserEmailAlreadyUsed
+		up, err := userProjectRepo.FindByProjectIDAndUserID(ctx, systemProject.ID, existingUser.ID)
+		if err != nil {
+			log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+			return nil, pkgerrors.ErrSystemError.WithError(err)
+		}
+		if up != nil {
+			log.WithContext(ctx).Errorw("User with the same email already exists under the system project",
+				"email", email,
+				"user_account_id", existingUser.AccountID,
+				"req_account_id", req.AccountID)
+			return nil, errors.ErrUserEmailAlreadyUsed
+		}
 	}
 
 	role, err := s.registry.RoleRepository().FindByProjectIDAndCode(ctx, systemProject.ID, constants.RoledConsoleDefaultRoleCode)
@@ -114,43 +124,69 @@ func (s *memberService) CreateMember(ctx context.Context, req *models.CreateMemb
 			}
 		}
 
-		// Create a user under the system project associated with the target account
+		// Create a user under the target account if it does not exist yet
 		displayName := email[0:strings.Index(email, "@")]
-		user = &entities.User{
-			ID:          idutil.NewID(),
-			AccountID:   targetAccountID,
-			ProjectID:   systemProject.ID,
-			Email:       &email,
-			DisplayName: displayName,
+		if existingUser != nil {
+			user = existingUser
+		} else {
+			user = &entities.User{
+				ID:          idutil.NewID(),
+				AccountID:   targetAccountID,
+				Email:       &email,
+				DisplayName: displayName,
+			}
+			userRepo := registry.UserRepository()
+			err = userRepo.Create(ctx, user)
+			if err != nil {
+				log.WithContext(ctx).Errorw("Failed to create user", "error", err)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
 		}
-		userRepo := registry.UserRepository()
-		err = userRepo.Create(ctx, user)
+
+		// Create the system project membership
+		userProject := &entities.UserProject{
+			ID:        idutil.NewID(),
+			UserID:    user.ID,
+			ProjectID: systemProject.ID,
+			IsActive:  user.IsActive,
+		}
+		err = registry.UserProjectRepository().Create(ctx, userProject)
 		if err != nil {
-			log.WithContext(ctx).Errorw("Failed to create user", "error", err)
+			log.WithContext(ctx).Errorw("Failed to create user project", "error", err)
 			return pkgerrors.ErrSystemError.WithError(err)
 		}
 
 		// Assign default role to the user for system project
 		err = registry.UserRoleRepository().Create(ctx, &entities.UserRole{
-			UserID: user.ID,
-			RoleID: role.ID,
+			UserProjectID: userProject.ID,
+			RoleID:        role.ID,
 		})
 		if err != nil {
 			log.WithContext(ctx).Errorw("Failed to create user role", "error", err)
 			return pkgerrors.ErrSystemError.WithError(err)
 		}
 
-		// Create a member record
-		member := &entities.Member{
-			ID:        idutil.NewID(),
-			AccountID: targetAccountID,
-			UserID:    user.ID,
-		}
+		// Create a member record if it does not exist yet
 		memberRepo := registry.MemberRepository()
-		err = memberRepo.Create(ctx, member)
+		existingMember, err := memberRepo.FindByAccountIDAndUserID(ctx, targetAccountID, user.ID)
 		if err != nil {
-			log.WithContext(ctx).Errorw("Failed to create member", "error", err)
+			log.WithContext(ctx).Errorw("Failed to find member by account ID and user ID", "error", err)
 			return pkgerrors.ErrSystemError.WithError(err)
+		}
+		var member *entities.Member
+		if existingMember != nil {
+			member = existingMember
+		} else {
+			member = &entities.Member{
+				ID:        idutil.NewID(),
+				AccountID: targetAccountID,
+				UserID:    user.ID,
+			}
+			err = memberRepo.Create(ctx, member)
+			if err != nil {
+				log.WithContext(ctx).Errorw("Failed to create member", "error", err)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
 		}
 
 		result = &models.CreateMemberResponse{
@@ -162,8 +198,8 @@ func (s *memberService) CreateMember(ctx context.Context, req *models.CreateMemb
 		return nil
 	})
 
-	// Send activation email if member is created successfully
-	if err == nil {
+	// Send activation email if member is created successfully and still needs to activate
+	if err == nil && (!user.IsActive || user.PasswordHash == nil) {
 
 		var loginURL *string
 		if req.RedirectURI != nil {

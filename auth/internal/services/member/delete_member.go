@@ -16,7 +16,7 @@ import (
 func (s *memberService) DeleteMember(ctx context.Context, req *models.DeleteMemberRequest) error {
 
 	// Validate that the access token belongs to the system project
-	accessToken, _, err := s.validateMustSystemProject(ctx)
+	accessToken, systemProject, err := s.validateMustSystemProject(ctx)
 	if err != nil {
 		return err
 	}
@@ -65,20 +65,47 @@ func (s *memberService) DeleteMember(ctx context.Context, req *models.DeleteMemb
 			return errors.ErrMemberNotFound
 		}
 
-		// Delete user record
-		userRepo := registry.UserRepository()
-		_, err = userRepo.DeleteByID(ctx, member.UserID)
+		// Delete system project membership, role associations and project-scoped tokens
+		userProjectRepo := registry.UserProjectRepository()
+		userProject, err := userProjectRepo.FindByProjectIDAndUserID(ctx, systemProject.ID, member.UserID)
 		if err != nil {
-			log.WithContext(ctx).Errorw("Failed to delete user", "error", err, "user_id", member.UserID)
+			log.WithContext(ctx).Errorw("Failed to find user project", "error", err, "user_id", member.UserID)
+			return pkgerrors.ErrSystemError.WithError(err)
+		}
+		if userProject != nil {
+			_, err = registry.UserRoleRepository().DeleteByUserProjectID(ctx, userProject.ID)
+			if err != nil {
+				log.WithContext(ctx).Errorw("Failed to delete user roles by user project ID", "error", err, "user_project_id", userProject.ID)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
+			_, err = userProjectRepo.DeleteByProjectIDAndUserID(ctx, systemProject.ID, member.UserID)
+			if err != nil {
+				log.WithContext(ctx).Errorw("Failed to delete user project", "error", err, "user_id", member.UserID)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
+		}
+
+		// Delete access tokens associated with the user in the system project
+		accessTokenRepo := registry.AccessTokenRepository()
+		_, err = accessTokenRepo.DeleteByUserIDAndProjectID(ctx, member.UserID, systemProject.ID)
+		if err != nil {
+			log.WithContext(ctx).Errorw("Failed to delete access tokens by user ID and project ID", "error", err, "user_id", member.UserID)
 			return pkgerrors.ErrSystemError.WithError(err)
 		}
 
-		// Delete access tokens associated with the user
-		accessTokenRepo := registry.AccessTokenRepository()
-		_, err = accessTokenRepo.DeleteByUserID(ctx, member.UserID)
+		// Delete the user record only when it has no remaining project memberships
+		remaining, err := userProjectRepo.CountByUserID(ctx, member.UserID)
 		if err != nil {
-			log.WithContext(ctx).Errorw("Failed to delete access tokens by user ID", "error", err, "user_id", member.UserID)
+			log.WithContext(ctx).Errorw("Failed to count user projects", "error", err, "user_id", member.UserID)
 			return pkgerrors.ErrSystemError.WithError(err)
+		}
+		if remaining == 0 {
+			userRepo := registry.UserRepository()
+			_, err = userRepo.DeleteByID(ctx, member.UserID)
+			if err != nil {
+				log.WithContext(ctx).Errorw("Failed to delete user", "error", err, "user_id", member.UserID)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
 		}
 
 		return nil

@@ -28,7 +28,7 @@ import (
 )
 
 func TestCreateMemberPersistenceAndActivation(t *testing.T) {
-	for _, failAt := range []string{"", "lookup", "role", "settings", "user", "user role", "member", "redis", "email"} {
+	for _, failAt := range []string{"", "lookup", "role", "settings", "user", "user project", "user role", "member", "redis", "email"} {
 		name := failAt
 		if name == "" {
 			name = "success"
@@ -39,6 +39,7 @@ func TestCreateMemberPersistenceAndActivation(t *testing.T) {
 			reg := rm.NewMockRegistry(t)
 			projects := im.NewMockProjectRepository(t)
 			users := im.NewMockUserRepository(t)
+			userProjects := im.NewMockUserProjectRepository(t)
 			roles := im.NewMockRoleRepository(t)
 			settings := im.NewMockProjectSettingRepository(t)
 			userRoles := im.NewMockUserRoleRepository(t)
@@ -48,7 +49,11 @@ func TestCreateMemberPersistenceAndActivation(t *testing.T) {
 			failure := errors.New("storage unavailable")
 			reg.EXPECT().ProjectRepository().Return(projects).Once()
 			projects.EXPECT().FindSystem(ctx).Return(&entities.Project{ID: "system", Name: "Console", IsActive: true, IsSystem: true}, nil).Once()
+			// UserProjectRepository is resolved once outside the transaction (membership
+			// check) and once inside it (membership creation)
+			reg.EXPECT().UserProjectRepository().Return(userProjects)
 			var savedUser *entities.User
+			var savedUserProject *entities.UserProject
 			var savedMember *entities.Member
 			var activationKey string
 			stages := []struct {
@@ -57,7 +62,7 @@ func TestCreateMemberPersistenceAndActivation(t *testing.T) {
 			}{
 				{"lookup", func(err error) {
 					reg.EXPECT().UserRepository().Return(users).Once()
-					users.EXPECT().FindByProjectIDAndEmail(ctx, "system", "member@example.com").Return(nil, err).Once()
+					users.EXPECT().FindByAccountIDAndEmail(ctx, "account", "member@example.com").Return(nil, err).Once()
 				}},
 				{"role", func(err error) {
 					reg.EXPECT().RoleRepository().Return(roles).Once()
@@ -73,21 +78,29 @@ func TestCreateMemberPersistenceAndActivation(t *testing.T) {
 					users.On("Create", ctx, mock.Anything).Run(func(a mock.Arguments) {
 						savedUser = a.Get(1).(*entities.User)
 						assert.Equal(t, "account", savedUser.AccountID)
-						assert.Equal(t, "system", savedUser.ProjectID)
 						assert.Equal(t, "member", savedUser.DisplayName)
 						require.NotNil(t, savedUser.Email)
 						assert.Equal(t, "member@example.com", *savedUser.Email)
 						assert.False(t, savedUser.IsActive)
 					}).Return(err).Once()
 				}},
+				{"user project", func(err error) {
+					userProjects.On("Create", ctx, mock.Anything).Run(func(a mock.Arguments) {
+						savedUserProject = a.Get(1).(*entities.UserProject)
+						assert.Equal(t, savedUser.ID, savedUserProject.UserID)
+						assert.Equal(t, "system", savedUserProject.ProjectID)
+						assert.False(t, savedUserProject.IsActive)
+					}).Return(err).Once()
+				}},
 				{"user role", func(err error) {
 					reg.EXPECT().UserRoleRepository().Return(userRoles).Once()
 					userRoles.On("Create", ctx, mock.Anything).Run(func(a mock.Arguments) {
-						assert.Equal(t, &entities.UserRole{UserID: savedUser.ID, RoleID: "role"}, a.Get(1))
+						assert.Equal(t, &entities.UserRole{UserProjectID: savedUserProject.ID, RoleID: "role"}, a.Get(1))
 					}).Return(err).Once()
 				}},
 				{"member", func(err error) {
 					reg.EXPECT().MemberRepository().Return(members).Once()
+					members.On("FindByAccountIDAndUserID", ctx, "account", mock.Anything).Return(nil, nil).Once()
 					members.On("Create", ctx, mock.Anything).Run(func(a mock.Arguments) {
 						savedMember = a.Get(1).(*entities.Member)
 						assert.Equal(t, "account", savedMember.AccountID)

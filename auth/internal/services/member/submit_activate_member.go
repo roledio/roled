@@ -65,6 +65,21 @@ func (s *memberService) SubmitActivateMember(ctx context.Context, req *models.Su
 		return nil, errors.ErrUserNotFound
 	}
 
+	// Activate the system project membership as well
+	userProjectRepo := s.registry.UserProjectRepository()
+	userProject, err := userProjectRepo.FindByProjectIDAndUserID(ctx, resp.Project.ID, user.ID)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+		return nil, pkgerrors.ErrSystemError.WithError(err)
+	}
+	if userProject != nil && !userProject.IsActive {
+		userProject.IsActive = true
+		if _, err := userProjectRepo.Update(ctx, userProject); err != nil {
+			log.WithContext(ctx).Errorw("Failed to activate user project", "error", err)
+			return nil, pkgerrors.ErrSystemError.WithError(err)
+		}
+	}
+
 	// Invalidate user cache after successful user update
 	shared.InvalidateUserCache(ctx, s.redisService, user, &shared.OldUserCacheKeyParts{
 		ExternalUserID: user.ExternalUserID,

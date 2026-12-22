@@ -53,10 +53,12 @@ func (r *memberRepository) FindAll(ctx context.Context, req *models.GetMembersRe
 		"users.email",
 		"users.display_name",
 		"users.avatar_url",
-		"users.is_active",
+		"up.is_active",
 		"users.email_verified_at IS NOT NULL AS is_verified").
 		From("members").
-		Join("users ON users.id = members.user_id")
+		Join("users ON users.id = members.user_id").
+		Join("user_projects up ON up.user_id = users.id").
+		Join("projects p ON p.id = up.project_id AND p.is_system = TRUE")
 
 	sb = r.buildMemberQuery(sb, req)
 
@@ -67,7 +69,7 @@ func (r *memberRepository) FindAll(ctx context.Context, req *models.GetMembersRe
 	sortDir := repositories.FixSortDir(req.SortDir)
 	mapSortBy := map[string]string{
 		"name":       "users.display_name",
-		"is_active":  "users.is_active",
+		"is_active":  "up.is_active",
 		"is_admin":   "members.is_admin",
 		"updated_at": "members.updated_at",
 		"created_at": "members.created_at",
@@ -124,7 +126,7 @@ func (r *memberRepository) buildMemberQuery(sb sq.SelectBuilder, req *models.Get
 		})
 	}
 	if req.IsActive != nil {
-		sb = sb.Where(sq.Eq{"users.is_active": *req.IsActive})
+		sb = sb.Where(sq.Eq{"up.is_active": *req.IsActive})
 	}
 	if req.IsVerified != nil {
 		if *req.IsVerified {
@@ -202,11 +204,13 @@ func (r *memberRepository) FindByIDJoinUser(ctx context.Context, id string) (*in
 			members.*, 
 			users.email, 
 			users.display_name, 
-			users.is_active,
+			up.is_active,
 			users.avatar_url,
 			users.email_verified_at IS NOT NULL AS is_verified
 		FROM members 
-		INNER JOIN users ON users.id = members.user_id 
+		INNER JOIN users ON users.id = members.user_id
+		INNER JOIN user_projects up ON up.user_id = users.id
+		INNER JOIN projects p ON p.id = up.project_id AND p.is_system = TRUE
 		WHERE members.id = ? AND members.deleted_at IS NULL`
 	var member interfaces.MemberUser
 	err := r.qx.GetContext(ctx, &member, q, id)
