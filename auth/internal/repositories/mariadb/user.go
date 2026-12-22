@@ -168,7 +168,7 @@ func (r *userRepository) Create(ctx context.Context, user *entities.User) error 
 				password_hash,
 				display_name,
 				avatar_url,
-				is_active,
+				is_active
 			) VALUES (
 				:id,
 				:account_id,
