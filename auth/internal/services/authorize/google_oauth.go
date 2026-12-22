@@ -149,9 +149,9 @@ func (s *authorizeService) HandleGoogleOAuthCallback(ctx context.Context, req *m
 		userIdentityRepo := registry.UserIdentityRepository()
 		userRepo := registry.UserRepository()
 
-		// Check if user identity already exists
-		userIdentity, err := userIdentityRepo.FindByProviderAndProviderUserIDAndProjectID(
-			ctx, googleProvider, googleUserInfo.Sub, project.ID)
+		// Check if user identity already exists (identities are unique per provider + provider user ID)
+		userIdentity, err := userIdentityRepo.FindByProviderAndProviderUserID(
+			ctx, googleProvider, googleUserInfo.Sub)
 		if err != nil {
 			log.WithContext(ctx).Errorw("Failed to find user identity", "error", err)
 			return pkgerrors.ErrSystemError.WithError(err)
@@ -171,6 +171,16 @@ func (s *authorizeService) HandleGoogleOAuthCallback(ctx context.Context, req *m
 			}
 			if !user.IsActive {
 				log.WithContext(ctx).Errorw("User is not active", "user_id", user.ID)
+				return errors.ErrInvalidUserCredentials
+			}
+			// The user must be an active member of this project
+			up, err := registry.UserProjectRepository().FindByProjectIDAndUserID(ctx, project.ID, user.ID)
+			if err != nil {
+				log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+				return pkgerrors.ErrSystemError.WithError(err)
+			}
+			if up == nil || !up.IsActive {
+				log.WithContext(ctx).Errorw("User is not an active member of the project", "user_id", user.ID, "project_id", project.ID)
 				return errors.ErrInvalidUserCredentials
 			}
 		} else {
@@ -212,19 +222,28 @@ func (s *authorizeService) createOrUpdateUserFromGoogle(ctx context.Context, reg
 	userIdentityRepo := registry.UserIdentityRepository()
 
 	// Check if user exists with the same email
-	existingUser, err := userRepo.FindByProjectIDAndEmail(ctx, project.ID, googleUserInfo.Email)
+	existingUser, err := userRepo.FindByAccountIDAndEmail(ctx, project.AccountID, googleUserInfo.Email)
 	if err != nil {
 		log.WithContext(ctx).Errorw("Failed to find user by email", "error", err)
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 	if existingUser != nil {
-		// User exists with this email, link the Google identity
+		// User exists with this email in the account, but must be a member of this project
+		up, err := registry.UserProjectRepository().FindByProjectIDAndUserID(ctx, project.ID, existingUser.ID)
+		if err != nil {
+			log.WithContext(ctx).Errorw("Failed to find user project", "error", err)
+			return nil, pkgerrors.ErrSystemError.WithError(err)
+		}
+		if up == nil {
+			log.WithContext(ctx).Errorw("User is not a member of the project", "user_id", existingUser.ID, "project_id", project.ID)
+			return nil, errors.ErrInvalidUserCredentials
+		}
+		// Link the Google identity
 		userIdentity := &entities.UserIdentity{
 			ID:             idutil.NewID(),
 			UserID:         existingUser.ID,
 			Provider:       googleProvider,
 			ProviderUserID: googleUserInfo.Sub,
-			ProjectID:      project.ID,
 		}
 		err = userIdentityRepo.Create(ctx, userIdentity)
 		if err != nil {
@@ -234,9 +253,15 @@ func (s *authorizeService) createOrUpdateUserFromGoogle(ctx context.Context, reg
 		return existingUser, nil
 	}
 
+	// User does not exist, check if signup is enabled
 	if !projectSetting.IsSignupEnabled {
 		log.WithContext(ctx).Errorw("Unable to continue signup with google oauth, signup is disabled for project", "project_id", project.ID)
 		return nil, errors.ErrUnableToProcessSignup.WithDebugMessage("Signup not enabled for project")
+	}
+
+	if projectSetting.DefaultSignupRoleID == nil {
+		log.WithContext(ctx).Errorw("Unable to continue signup with google oauth, default signup role not set for project", "project_id", project.ID)
+		return nil, errors.ErrUnableToProcessSignup.WithDebugMessage("Default signup role not set for project")
 	}
 
 	// Create new user
@@ -273,7 +298,6 @@ func (s *authorizeService) createOrUpdateUserFromGoogle(ctx context.Context, reg
 	user := &entities.User{
 		ID:          idutil.NewID(),
 		AccountID:   account.ID,
-		ProjectID:   project.ID,
 		Email:       &googleUserInfo.Email,
 		DisplayName: googleUserInfo.Name,
 		AvatarURL:   &googleUserInfo.Picture,
@@ -291,13 +315,26 @@ func (s *authorizeService) createOrUpdateUserFromGoogle(ctx context.Context, reg
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 
+	// Create user project
+	userProjectRepo := registry.UserProjectRepository()
+	userProject := &entities.UserProject{
+		ID:        idutil.NewID(),
+		UserID:    user.ID,
+		ProjectID: project.ID,
+		IsActive:  true,
+	}
+	err = userProjectRepo.Create(ctx, userProject)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to create user project", "error", err)
+		return nil, pkgerrors.ErrSystemError.WithError(err)
+	}
+
 	// Create user identity
 	userIdentity := &entities.UserIdentity{
 		ID:             idutil.NewID(),
 		UserID:         user.ID,
 		Provider:       googleProvider,
 		ProviderUserID: googleUserInfo.Sub,
-		ProjectID:      project.ID,
 	}
 	err = userIdentityRepo.Create(ctx, userIdentity)
 	if err != nil {
@@ -305,18 +342,16 @@ func (s *authorizeService) createOrUpdateUserFromGoogle(ctx context.Context, reg
 		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 
-	// Assign default role if signup is enabled
-	if projectSetting.IsSignupEnabled && projectSetting.DefaultSignupRoleID != nil {
-		userRole := &entities.UserRole{
-			UserID: user.ID,
-			RoleID: *projectSetting.DefaultSignupRoleID,
-		}
-		userRoleRepo := registry.UserRoleRepository()
-		err = userRoleRepo.Create(ctx, userRole)
-		if err != nil {
-			log.WithContext(ctx).Errorw("Failed to assign role", "error", err)
-			return nil, pkgerrors.ErrSystemError.WithError(err)
-		}
+	// Assign default role
+	userRole := &entities.UserRole{
+		UserProjectID: userProject.ID,
+		RoleID:        *projectSetting.DefaultSignupRoleID,
+	}
+	userRoleRepo := registry.UserRoleRepository()
+	err = userRoleRepo.Create(ctx, userRole)
+	if err != nil {
+		log.WithContext(ctx).Errorw("Failed to assign role", "error", err)
+		return nil, pkgerrors.ErrSystemError.WithError(err)
 	}
 
 	// If project account is not a system account, create member record

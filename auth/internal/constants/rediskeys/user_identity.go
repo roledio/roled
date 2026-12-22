@@ -2,12 +2,11 @@ package rediskeys
 
 import "fmt"
 
-func UserIdentityByProviderAndProviderUserIDAndProjectID(
+func UserIdentityByProviderAndProviderUserID(
 	provider,
-	providerUserID,
-	projectID string) string {
-	return fmt.Sprintf("user_identity:provider:%s:provider_user_id:%s:project:%s",
-		provider, providerUserID, projectID)
+	providerUserID string) string {
+	return fmt.Sprintf("user_identity:provider:%s:provider_user_id:%s",
+		provider, providerUserID)
 }
 
 func UserIdentityByID(id string) string {

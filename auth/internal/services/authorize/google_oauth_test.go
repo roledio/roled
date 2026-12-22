@@ -586,8 +586,8 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_ExistingIdentity(t *
 		Provider:       "google",
 		ProviderUserID: "google-sub-123",
 	}
-	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserIDAndProjectID(
-		ctx, "google", "google-sub-123", "test-project").Return(userIdentity, nil)
+	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserID(
+		ctx, "google", "google-sub-123").Return(userIdentity, nil)
 
 	user := &entities.User{
 		ID:        "user-1",
@@ -596,6 +596,9 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_ExistingIdentity(t *
 		IsActive:  true,
 	}
 	mockUserRepo.EXPECT().FindByID(ctx, "user-1").Return(user, nil)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "test-project", "user-1").Return(&entities.UserProject{ID: "up-1", IsActive: true}, nil)
 	mockAuthCodeRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.AuthCode")).Return(nil)
 
 	defaultConfig := configs.DefaultConfig{}
@@ -629,6 +632,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_NewUser_SystemProjec
 	mockOAuthConnRepo := interfacemocks.NewMockOAuthConnectionRepository(t)
 	mockUserIdentityRepo := interfacemocks.NewMockUserIdentityRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockAuthCodeRepo := interfacemocks.NewMockAuthCodeRepository(t)
@@ -735,20 +739,23 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_NewUser_SystemProjec
 
 	mockRegistry.EXPECT().UserIdentityRepository().Return(mockUserIdentityRepo)
 	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 	mockRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
 	mockRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
 	mockRegistry.EXPECT().AuthCodeRepository().Return(mockAuthCodeRepo)
 	mockRegistry.EXPECT().AccountRepository().Return(mockAccountRepo)
 
 	// User identity not found
-	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserIDAndProjectID(
-		ctx, "google", "google-sub-456", "system-project").Return(nil, nil)
+	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserID(
+		ctx, "google", "google-sub-456").Return(nil, nil)
 	// User by email not found
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "system-project", "newgoogleuser@gmail.com").Return(nil, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "newgoogleuser@gmail.com").Return(nil, nil)
 	// Create account for system project
 	mockAccountRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.Account")).Return(nil)
 	// Create user
 	mockUserRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.User")).Return(nil)
+	// Create user project
+	mockUserProjectRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.UserProject")).Return(nil)
 	// Create user identity
 	mockUserIdentityRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.UserIdentity")).Return(nil)
 	// Assign default role
@@ -789,6 +796,7 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_NewUser_NonSystemPro
 	mockOAuthConnRepo := interfacemocks.NewMockOAuthConnectionRepository(t)
 	mockUserIdentityRepo := interfacemocks.NewMockUserIdentityRepository(t)
 	mockUserRepo := interfacemocks.NewMockUserRepository(t)
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
 	mockUserRoleRepo := interfacemocks.NewMockUserRoleRepository(t)
 	mockMemberRepo := interfacemocks.NewMockMemberRepository(t)
 	mockAuthCodeRepo := interfacemocks.NewMockAuthCodeRepository(t)
@@ -898,19 +906,22 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_NewUser_NonSystemPro
 	mockRegistry.EXPECT().UserIdentityRepository().Return(mockUserIdentityRepo)
 	mockRegistry.EXPECT().UserRepository().Return(mockUserRepo)
 	mockRegistry.EXPECT().AccountRepository().Return(mockAccountRepo)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
 	mockRegistry.EXPECT().UserRoleRepository().Return(mockUserRoleRepo)
 	mockRegistry.EXPECT().MemberRepository().Return(mockMemberRepo)
 	mockRegistry.EXPECT().AuthCodeRepository().Return(mockAuthCodeRepo)
 
 	// User identity not found
-	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserIDAndProjectID(
-		ctx, "google", "google-sub-non-system", "project-1").Return(nil, nil)
+	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserID(
+		ctx, "google", "google-sub-non-system").Return(nil, nil)
 	// User by email not found
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "project-1", "nonsystemuser@gmail.com").Return(nil, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "account-1", "nonsystemuser@gmail.com").Return(nil, nil)
 	// Find project account
 	mockAccountRepo.EXPECT().FindByID(ctx, "account-1").Return(account, nil)
 	// Create user
 	mockUserRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.User")).Return(nil)
+	// Create user project
+	mockUserProjectRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.UserProject")).Return(nil)
 	// Create user identity
 	mockUserIdentityRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.UserIdentity")).Return(nil)
 	// Assign default role
@@ -1052,8 +1063,8 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_UserExistsByEmail(t 
 	mockRegistry.EXPECT().AuthCodeRepository().Return(mockAuthCodeRepo)
 
 	// User identity not found
-	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserIDAndProjectID(
-		ctx, "google", "google-sub-789", "test-project").Return(nil, nil)
+	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserID(
+		ctx, "google", "google-sub-789").Return(nil, nil)
 
 	// User found by email
 	existingUser := &entities.User{
@@ -1062,7 +1073,12 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_Success_UserExistsByEmail(t 
 		Email:     new("existinguser@gmail.com"),
 		IsActive:  true,
 	}
-	mockUserRepo.EXPECT().FindByProjectIDAndEmail(ctx, "test-project", "existinguser@gmail.com").Return(existingUser, nil)
+	mockUserRepo.EXPECT().FindByAccountIDAndEmail(ctx, "", "existinguser@gmail.com").Return(existingUser, nil)
+
+	// Existing user must be a member of the project to link the identity
+	mockUserProjectRepo := interfacemocks.NewMockUserProjectRepository(t)
+	mockRegistry.EXPECT().UserProjectRepository().Return(mockUserProjectRepo)
+	mockUserProjectRepo.EXPECT().FindByProjectIDAndUserID(ctx, "test-project", "existing-user-id").Return(&entities.UserProject{ID: "up-1", IsActive: true}, nil)
 
 	// Link identity
 	mockUserIdentityRepo.EXPECT().Create(ctx, mock.AnythingOfType("*entities.UserIdentity")).Return(nil)
@@ -1426,8 +1442,8 @@ func TestAuthorizeService_HandleGoogleOAuthCallback_UserInactive(t *testing.T) {
 		Provider:       "google",
 		ProviderUserID: "google-sub-123",
 	}
-	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserIDAndProjectID(
-		ctx, "google", "google-sub-123", "test-project").Return(userIdentity, nil)
+	mockUserIdentityRepo.EXPECT().FindByProviderAndProviderUserID(
+		ctx, "google", "google-sub-123").Return(userIdentity, nil)
 
 	user := &entities.User{
 		ID:        "user-1",
