@@ -27,40 +27,40 @@ type OldUserCacheKeyParts struct {
 }
 
 func InvalidateUserCache(ctx context.Context, redis pkgredis.Service, user *entities.User, oldData *OldUserCacheKeyParts) {
-	if user == nil {
-		return
-	}
-	if redis == nil {
-		log.WithContext(ctx).Warnw("Redis service is nil, skipping user cache invalidation", "user_id", user.ID)
-		return
-	}
+	// if user == nil {
+	// 	return
+	// }
+	// if redis == nil {
+	// 	log.WithContext(ctx).Warnw("Redis service is nil, skipping user cache invalidation", "user_id", user.ID)
+	// 	return
+	// }
 
-	// Invalidate user by ID cache
-	keys := []string{
-		rediskeys.UserByID(user.ID),
-		rediskeys.UserByIDAndProjectID(user.ID, user.ProjectID),
-	}
+	// // Invalidate user by ID cache
+	// keys := []string{
+	// 	rediskeys.UserByID(user.ID),
+	// 	rediskeys.UserByIDAndProjectID(user.ID, user.ProjectID),
+	// }
 
-	if oldData != nil {
+	// if oldData != nil {
 
-		// Invalidate user by project and email cache if email is available
-		if oldData.Email != nil {
-			keys = append(keys, rediskeys.UserByProjectIDAndEmail(user.ProjectID, *oldData.Email))
-		}
+	// 	// Invalidate user by project and email cache if email is available
+	// 	if oldData.Email != nil {
+	// 		keys = append(keys, rediskeys.UserByProjectIDAndEmail(user.ProjectID, *oldData.Email))
+	// 	}
 
-		// Invalidate user by project and external user ID cache if external user ID is available
-		if oldData.ExternalUserID != nil {
-			keys = append(keys, rediskeys.UserByProjectIDAndExternalUserID(user.ProjectID, *oldData.ExternalUserID))
-		}
-	}
+	// 	// Invalidate user by project and external user ID cache if external user ID is available
+	// 	if oldData.ExternalUserID != nil {
+	// 		keys = append(keys, rediskeys.UserByProjectIDAndExternalUserID(user.ProjectID, *oldData.ExternalUserID))
+	// 	}
+	// }
 
-	// Invalidate role by user ID cache
-	keys = append(keys, rediskeys.RoleByUserID(user.ID))
+	// // Invalidate role by user ID cache
+	// keys = append(keys, rediskeys.RoleByUserID(user.ID))
 
-	// Delete all cache keys in a single operation
-	if err := redis.DeleteManyWithContext(ctx, keys); err != nil {
-		log.WithContext(ctx).Warnw("Failed to invalidate user cache", "error", err, "user_id", user.ID, "keys", keys)
-	}
+	// // Delete all cache keys in a single operation
+	// if err := redis.DeleteManyWithContext(ctx, keys); err != nil {
+	// 	log.WithContext(ctx).Warnw("Failed to invalidate user cache", "error", err, "user_id", user.ID, "keys", keys)
+	// }
 }
 
 func InvalidateMemberCache(ctx context.Context, redis pkgredis.Service, member *entities.Member) {
