@@ -125,7 +125,7 @@ func (r *userRepository) FindAccountUsers(ctx context.Context, accountID string,
 	where := `u.account_id = ? AND u.deleted_at IS NULL`
 	args := []any{accountID}
 	if req.ProjectID != "" {
-		where += ` AND EXISTS (SELECT 1 FROM user_projects px WHERE px.user_id=u.id AND px.project_id=?)`
+		where += ` AND EXISTS (SELECT 1 FROM user_projects px WHERE px.user_id = u.id AND px.project_id = ?)`
 		args = append(args, req.ProjectID)
 	}
 	if s := strings.TrimSpace(req.Search); s != "" {
@@ -134,8 +134,13 @@ func (r *userRepository) FindAccountUsers(ctx context.Context, accountID string,
 		args = append(args, like, like)
 	}
 	if req.IsActive != nil {
-		where += ` AND EXISTS (SELECT 1 FROM user_projects pa WHERE pa.user_id=u.id AND pa.is_active=?)`
-		args = append(args, *req.IsActive)
+		// is_active is derived from MAX(user_projects.is_active); a user with no
+		// project memberships is inactive.
+		if *req.IsActive {
+			where += ` AND EXISTS (SELECT 1 FROM user_projects pa WHERE pa.user_id = u.id AND pa.is_active = 1)`
+		} else {
+			where += ` AND NOT EXISTS (SELECT 1 FROM user_projects pa WHERE pa.user_id = u.id AND pa.is_active = 1)`
+		}
 	}
 	if req.IsVerified != nil {
 		if *req.IsVerified {
@@ -149,32 +154,51 @@ func (r *userRepository) FindAccountUsers(ctx context.Context, accountID string,
 		return nil, 0, err
 	}
 	req.SetDefaults()
-	columns := map[string]string{"name": "u.display_name", "display_name": "u.display_name", "updated_at": "u.updated_at"}
-	column, ok := columns[req.SortBy]
+	columns := map[string]string{
+		"name":         "u.display_name",
+		"display_name": "u.display_name",
+		"email":        "u.email",
+		"is_active":    "is_active",
+		"is_verified":  "is_email_verified",
+		"created_at":   "u.created_at",
+		"updated_at":   "u.updated_at",
+	}
+	column, ok := columns[strings.TrimSpace(req.SortBy)]
+	sortDir := repositories.FixSortDir(req.SortDir)
 	if !ok {
 		column = "u.display_name"
-	}
-	direction := strings.ToUpper(req.SortDir)
-	if direction != "DESC" {
-		direction = "ASC"
+		sortDir = "ASC"
 	}
 	queryArgs := append(append([]any{}, args...), req.Limit(), req.Offset())
 	var users []models.ProjectUserDetails
-	q := `SELECT u.id,u.created_at,u.updated_at,u.email,u.display_name,u.avatar_url,u.email_verified_at IS NOT NULL AS is_email_verified, COALESCE(MAX(up.is_active),0) AS is_active FROM users u LEFT JOIN user_projects up ON up.user_id=u.id WHERE ` + where + ` GROUP BY u.id ORDER BY ` + column + ` ` + direction + ` LIMIT ? OFFSET ?`
+	q := `SELECT u.id,u.created_at,u.updated_at,u.email,u.display_name,u.avatar_url,u.email_verified_at IS NOT NULL AS is_email_verified, COALESCE(MAX(up.is_active),0) AS is_active FROM users u LEFT JOIN user_projects up ON up.user_id = u.id WHERE ` + where + ` GROUP BY u.id ORDER BY ` + column + ` ` + sortDir + ` LIMIT ? OFFSET ?`
 	if err := r.qx.SelectContext(ctx, &users, q, queryArgs...); err != nil {
+		return nil, 0, err
+	}
+	projectsByUser, err := r.findAccountUserProjectsByUserIDs(ctx, accountID, userIDsOf(users))
+	if err != nil {
 		return nil, 0, err
 	}
 	result := make([]models.UserDetails, 0, len(users))
 	for _, user := range users {
-		detail := models.UserDetails{ProjectUserDetails: user}
-		projects, err := r.findAccountUserProjects(ctx, user.ID, accountID)
-		if err != nil {
-			return nil, 0, err
+		projects := projectsByUser[user.ID]
+		if projects == nil {
+			projects = []models.AccountUserProject{}
 		}
-		detail.Projects = projects
-		result = append(result, detail)
+		result = append(result, models.UserDetails{
+			ProjectUserDetails: user,
+			Projects:           projects,
+		})
 	}
 	return result, total, nil
+}
+
+func userIDsOf(users []models.ProjectUserDetails) []string {
+	ids := make([]string, 0, len(users))
+	for _, u := range users {
+		ids = append(ids, u.ID)
+	}
+	return ids
 }
 
 func (r *userRepository) FindAccountUser(ctx context.Context, accountID, userID string) (*models.UserDetails, error) {
@@ -190,14 +214,40 @@ func (r *userRepository) FindAccountUser(ctx context.Context, accountID, userID 
 	if err != nil {
 		return nil, err
 	}
+	if projects == nil {
+		projects = []models.AccountUserProject{}
+	}
 	return &models.UserDetails{ProjectUserDetails: user, Projects: projects}, nil
 }
 
 func (r *userRepository) findAccountUserProjects(ctx context.Context, userID, accountID string) ([]models.AccountUserProject, error) {
-	var result []models.AccountUserProject
-	q := `SELECT up.project_id,p.name AS project_name,COALESCE(r.id,'') AS role_id,COALESCE(r.name,'') AS role_name,up.external_user_id,up.is_active FROM user_projects up JOIN projects p ON p.id=up.project_id AND p.account_id=? LEFT JOIN user_roles ur ON ur.user_project_id=up.id LEFT JOIN roles r ON r.id=ur.role_id WHERE up.user_id=? ORDER BY p.name`
-	err := r.qx.SelectContext(ctx, &result, q, accountID, userID)
-	return result, err
+	byUser, err := r.findAccountUserProjectsByUserIDs(ctx, accountID, []string{userID})
+	if err != nil {
+		return nil, err
+	}
+	return byUser[userID], nil
+}
+
+func (r *userRepository) findAccountUserProjectsByUserIDs(ctx context.Context, accountID string, userIDs []string) (map[string][]models.AccountUserProject, error) {
+	result := make(map[string][]models.AccountUserProject, len(userIDs))
+	if len(userIDs) == 0 {
+		return result, nil
+	}
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(userIDs)), ",")
+	args := make([]any, 0, len(userIDs)+1)
+	args = append(args, accountID)
+	for _, id := range userIDs {
+		args = append(args, id)
+	}
+	q := `SELECT up.user_id,up.project_id,p.name AS project_name,p.logo_url AS project_logo_url,COALESCE(r.id,'') AS role_id,COALESCE(r.name,'') AS role_name,up.external_user_id,up.is_active FROM user_projects up JOIN projects p ON p.id=up.project_id AND p.account_id=? AND p.deleted_at IS NULL LEFT JOIN user_roles ur ON ur.user_project_id=up.id LEFT JOIN roles r ON r.id=ur.role_id WHERE up.user_id IN (` + placeholders + `) ORDER BY p.name`
+	var rows []models.AccountUserProject
+	if err := r.qx.SelectContext(ctx, &rows, q, args...); err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		result[row.UserID] = append(result[row.UserID], row)
+	}
+	return result, nil
 }
 
 func (r *userRepository) CreateAccountUser(ctx context.Context, user *entities.User, projects []entities.UserProject) error {

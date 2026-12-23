@@ -1,4 +1,5 @@
 import type { HttpClient } from '@/services/core/httpClient';
+export * from './account-users';
 
 export type CurrentUser = {
   id: string;

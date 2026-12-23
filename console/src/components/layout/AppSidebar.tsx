@@ -1,4 +1,4 @@
-import { LayoutGrid, UserCircle } from "lucide-react";
+import { LayoutGrid, UserCircle, Users } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
   Sidebar,
@@ -13,6 +13,7 @@ import {
 
 const menuItems = [
   { title: "Projects", url: "/projects", icon: LayoutGrid },
+  { title: "Users", url: "/users", icon: Users },
   { title: "Account", url: "/account", icon: UserCircle },
 ];
 
@@ -33,8 +34,9 @@ export function AppSidebar() {
                   <SidebarMenuButton asChild className="h-10">
                     <NavLink
                       to={item.url}
-                      // keep Projects active for subroutes like /projects/:code/details
-                      end={item.url !== '/projects'}
+                      // keep Projects/Users active for subroutes like /projects/:id/details or /users/new;
+                      // Account has no subroutes so it uses exact matching
+                      end={item.url === '/account'}
                       className="flex items-center gap-3 px-3 py-2 text-sm rounded-md text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
                       activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                     >

@@ -23,6 +23,8 @@ import Branding from '@/pages/projects/details/branding/Branding';
 import NewSocialConnection from './pages/projects/details/social-connections/NewSocialConnection';
 import SocialConnectionDetails from './pages/projects/details/social-connections/SocialConnectionDetails';
 import Projects from './pages/projects/Projects';
+import Users from './pages/users/Users';
+import UserForm from './pages/users/UserForm';
 import SignIn from './pages/auth/SignIn';
 import SignInCallback from './pages/auth/SignInCallback';
 import { AuthService } from './services/core/authService';
@@ -79,6 +81,9 @@ export default function App() {
               }
             >
               <Route path="/projects" element={<Projects httpClient={httpClient} />} />
+              <Route path="/users" element={<Users httpClient={httpClient} />} />
+              <Route path="/users/new" element={<UserForm httpClient={httpClient} />} />
+              <Route path="/users/:user_id/details" element={<UserForm httpClient={httpClient} />} />
               <Route path="/projects/new" element={<NewProject httpClient={httpClient} />} />
               <Route path="/projects/:project_id/details" element={<ProjectDetails httpClient={httpClient} />} />
               <Route path="/projects/:project_id/clients/:client_id/details" element={<ClientDetails httpClient={httpClient} />} />
@@ -129,7 +134,7 @@ function RouteAuthWatcher({ tokenService }: { tokenService: TokenService }) {
 
   React.useEffect(() => {
     const path = location.pathname;
-    const protectedPrefixes = ['/projects', '/account'];
+    const protectedPrefixes = ['/projects', '/users', '/account'];
     const isProtected = protectedPrefixes.some((p) => path === p || path.startsWith(p + '/'));
     if (!isProtected) return;
 

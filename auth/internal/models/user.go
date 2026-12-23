@@ -6,19 +6,19 @@ type GetUsersRequest struct {
 	models.PageRequest
 	Search     string `query:"search"`
 	ProjectID  string `query:"project_id"`
-	SortBy     string `query:"sort_by"`
-	SortDir    string `query:"sort_dir"`
 	IsActive   *bool  `query:"is_active"`
 	IsVerified *bool  `query:"is_verified"`
 }
 
 type AccountUserProject struct {
-	ProjectID      string  `json:"project_id"`
-	ProjectName    string  `json:"project_name"`
-	RoleID         string  `json:"role_id"`
-	RoleName       string  `json:"role_name"`
-	ExternalUserID *string `json:"external_user_id"`
-	IsActive       bool    `json:"is_active"`
+	UserID         string  `db:"user_id" json:"-"`
+	ProjectID      string  `db:"project_id" json:"project_id"`
+	ProjectName    string  `db:"project_name" json:"project_name"`
+	ProjectLogoURL *string `db:"project_logo_url" json:"project_logo_url"`
+	RoleID         string  `db:"role_id" json:"role_id"`
+	RoleName       string  `db:"role_name" json:"role_name"`
+	ExternalUserID *string `db:"external_user_id" json:"external_user_id"`
+	IsActive       bool    `db:"is_active" json:"is_active"`
 }
 
 type UserDetails struct {

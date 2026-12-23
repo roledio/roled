@@ -800,3 +800,77 @@ export function validateProfileForm(
 
   return { errors, isValid };
 }
+
+// Account user form validation constants (backend limits: name/email 128, password min 8)
+export const ACCOUNT_USER_VALIDATION = {
+  name: {
+    maxLength: 128,
+    required: true,
+  },
+  email: {
+    maxLength: 128,
+    required: true,
+  },
+  password: {
+    minLength: 8,
+    required: true, // Required on create; optional on update
+  },
+} as const;
+
+export interface AccountUserValidationResult {
+  errors: {
+    name?: string;
+    email?: string;
+    password?: string;
+  };
+  isValid: boolean;
+}
+
+export function validateAccountUserName(name: string): string | undefined {
+  if (!name.trim()) {
+    return 'Name is required';
+  }
+  if (name.length > ACCOUNT_USER_VALIDATION.name.maxLength) {
+    return `Name must be ${ACCOUNT_USER_VALIDATION.name.maxLength} characters or less`;
+  }
+  return undefined;
+}
+
+export function validateAccountUserEmail(email: string): string | undefined {
+  if (!email.trim()) {
+    return 'Email is required';
+  }
+  if (email.length > ACCOUNT_USER_VALIDATION.email.maxLength) {
+    return `Email must be ${ACCOUNT_USER_VALIDATION.email.maxLength} characters or less`;
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return 'Please enter a valid email address';
+  }
+  return undefined;
+}
+
+export function validateAccountUserPassword(password: string, isUpdate = false): string | undefined {
+  if (!password.trim() && !isUpdate) {
+    return 'Password is required';
+  }
+  if (password.trim() && password.length < ACCOUNT_USER_VALIDATION.password.minLength) {
+    return `Password must be at least ${ACCOUNT_USER_VALIDATION.password.minLength} characters`;
+  }
+  return undefined;
+}
+
+export function validateAccountUserForm(
+  name: string,
+  email: string,
+  password: string,
+  isUpdate = false,
+): AccountUserValidationResult {
+  const errors = {
+    name: validateAccountUserName(name),
+    email: validateAccountUserEmail(email),
+    password: validateAccountUserPassword(password, isUpdate),
+  };
+  const isValid = !errors.name && !errors.email && !errors.password;
+  return { errors, isValid };
+}

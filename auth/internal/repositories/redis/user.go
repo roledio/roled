@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/roledio/roled/auth/internal/entities"
+	"github.com/roledio/roled/auth/internal/models"
 	"github.com/roledio/roled/auth/internal/repositories/interfaces"
 	pkgredis "github.com/roledio/roled/auth/pkg/redis"
 )
@@ -65,4 +66,31 @@ func (r *userRepository) DeleteByID(ctx context.Context, userID string) (int, er
 func (r *userRepository) DeleteByAccountID(ctx context.Context, accountID string) (int, error) {
 	// Don't cache delete operations
 	return r.repo.DeleteByAccountID(ctx, accountID)
+}
+
+// FindAccountUsers implements [interfaces.UserRepository]. Account user
+// listings are not cached; they are always read through to the database.
+func (r *userRepository) FindAccountUsers(ctx context.Context, accountID string, req *models.GetUsersRequest) ([]models.UserDetails, int, error) {
+	return r.repo.FindAccountUsers(ctx, accountID, req)
+}
+
+// FindAccountUser implements [interfaces.UserRepository].
+func (r *userRepository) FindAccountUser(ctx context.Context, accountID, userID string) (*models.UserDetails, error) {
+	return r.repo.FindAccountUser(ctx, accountID, userID)
+}
+
+// CreateAccountUser implements [interfaces.UserRepository]. Don't cache
+// newly created data to avoid stale cache if transaction rolls back.
+func (r *userRepository) CreateAccountUser(ctx context.Context, user *entities.User, projects []entities.UserProject) error {
+	return r.repo.CreateAccountUser(ctx, user, projects)
+}
+
+// ReplaceAccountUser implements [interfaces.UserRepository].
+func (r *userRepository) ReplaceAccountUser(ctx context.Context, user *entities.User, projects []entities.UserProject) error {
+	return r.repo.ReplaceAccountUser(ctx, user, projects)
+}
+
+// DeleteAccountUser implements [interfaces.UserRepository].
+func (r *userRepository) DeleteAccountUser(ctx context.Context, accountID, userID string) (int, error) {
+	return r.repo.DeleteAccountUser(ctx, accountID, userID)
 }
